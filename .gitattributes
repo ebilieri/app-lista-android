@@ -1,0 +1,36 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Kotlin/Java sources
+*.kt text diff=kotlin
+*.java text diff=java
+*.kts text diff=kotlin
+
+# XML files
+*.xml text
+
+# Properties
+*.properties text
+
+# Gradle
+*.gradle text
+*.toml text
+
+# Markdown
+*.md text
+
+# Shell scripts
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Batch files
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.jar binary
+*.so binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary

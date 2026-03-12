@@ -1,0 +1,8 @@
+package com.listaapp.ui.navigation
+
+sealed class Screen(val route: String) {
+    data object Home : Screen("home")
+    data object DetalhesLista : Screen("lista/{listaId}") {
+        fun createRoute(listaId: Long) = "lista/$listaId"
+    }
+}
