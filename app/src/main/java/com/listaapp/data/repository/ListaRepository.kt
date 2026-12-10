@@ -25,6 +25,10 @@ class ListaRepository(private val listaDao: ListaDao) {
         return listaDao.getById(id).map { it?.toDomain() }
     }
 
+    suspend fun getByIdOnce(id: Long): Lista? {
+        return listaDao.getByIdOnce(id)?.toDomain()
+    }
+
     suspend fun insert(lista: Lista): Long {
         return listaDao.insert(lista.toEntity())
     }

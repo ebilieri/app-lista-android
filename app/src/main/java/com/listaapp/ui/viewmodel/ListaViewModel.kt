@@ -3,11 +3,15 @@ package com.listaapp.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.listaapp.data.repository.ItemListaRepository
 import com.listaapp.data.repository.ListaRepository
+import com.listaapp.domain.model.ItemLista
 import com.listaapp.domain.model.Lista
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class OrdenacaoLista {
@@ -20,32 +24,41 @@ data class ListasUiState(
     val isLoading: Boolean = true
 )
 
-class ListaViewModel(private val repository: ListaRepository) : ViewModel() {
+class ListaViewModel(
+    private val repository: ListaRepository,
+    private val itemRepository: ItemListaRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ListasUiState())
     val uiState: StateFlow<ListasUiState> = _uiState.asStateFlow()
+
+    private var observeJob: Job? = null
 
     init {
         observarListas()
     }
 
     private fun observarListas() {
-        viewModelScope.launch {
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
             val flow = when (_uiState.value.ordenacao) {
                 OrdenacaoLista.DATA -> repository.getAllOrderByData()
                 OrdenacaoLista.NOME -> repository.getAllOrderByNome()
             }
             flow.collect { listas ->
-                _uiState.value = _uiState.value.copy(
-                    listas = listas,
-                    isLoading = false
-                )
+                _uiState.update {
+                    it.copy(
+                        listas = listas,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
 
     fun alterarOrdenacao(ordenacao: OrdenacaoLista) {
-        _uiState.value = _uiState.value.copy(ordenacao = ordenacao, isLoading = true)
+        if (_uiState.value.ordenacao == ordenacao) return
+        _uiState.update { it.copy(ordenacao = ordenacao) }
         observarListas()
     }
 
@@ -67,10 +80,25 @@ class ListaViewModel(private val repository: ListaRepository) : ViewModel() {
         }
     }
 
-    class Factory(private val repository: ListaRepository) : ViewModelProvider.Factory {
+    fun carregarItensParaExportacao(
+        lista: Lista,
+        onPronto: (listaAtualizada: Lista, pendentes: List<ItemLista>, concluidos: List<ItemLista>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val listaAtualizada = repository.getByIdOnce(lista.id) ?: lista
+            val itens = itemRepository.getByListaIdOnce(lista.id)
+            val (concluidos, pendentes) = itens.partition { it.concluido }
+            onPronto(listaAtualizada, pendentes, concluidos)
+        }
+    }
+
+    class Factory(
+        private val repository: ListaRepository,
+        private val itemRepository: ItemListaRepository
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return ListaViewModel(repository) as T
+            return ListaViewModel(repository, itemRepository) as T
         }
     }
 }

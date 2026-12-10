@@ -15,9 +15,17 @@ class ItemListaRepository(private val itemListaDao: ItemListaDao) {
         }
     }
 
+    suspend fun getByListaIdOnce(listaId: Long): List<ItemLista> {
+        return itemListaDao.getByListaIdOnce(listaId).map { it.toDomain() }
+    }
+
     suspend fun insert(item: ItemLista): Long {
         val ordem = itemListaDao.getNextOrdem(item.listaId)
         return itemListaDao.insert(item.copy(ordem = ordem).toEntity())
+    }
+
+    suspend fun restore(item: ItemLista): Long {
+        return itemListaDao.insert(item.toEntity())
     }
 
     suspend fun update(item: ItemLista) {
@@ -34,5 +42,9 @@ class ItemListaRepository(private val itemListaDao: ItemListaDao) {
 
     suspend fun updateOrdem(id: Long, ordem: Int) {
         itemListaDao.updateOrdem(id, ordem)
+    }
+
+    suspend fun updateOrdens(ordens: List<Pair<Long, Int>>) {
+        itemListaDao.updateOrdens(ordens)
     }
 }

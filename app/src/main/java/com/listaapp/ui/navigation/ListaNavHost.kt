@@ -1,5 +1,11 @@
 package com.listaapp.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -14,6 +20,8 @@ import com.listaapp.ui.screens.HomeScreen
 import com.listaapp.ui.viewmodel.ItemListaViewModel
 import com.listaapp.ui.viewmodel.ListaViewModel
 
+private const val TRANSITION_DURATION_MS = 280
+
 @Composable
 fun ListaNavHost(
     navController: NavHostController,
@@ -22,11 +30,38 @@ fun ListaNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route
+        startDestination = Screen.Home.route,
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> fullWidth / 5 },
+                animationSpec = tween(TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(TRANSITION_DURATION_MS))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> -fullWidth / 8 },
+                animationSpec = tween(TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(TRANSITION_DURATION_MS))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> -fullWidth / 8 },
+                animationSpec = tween(TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(TRANSITION_DURATION_MS))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> fullWidth / 5 },
+                animationSpec = tween(TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(TRANSITION_DURATION_MS))
+        }
     ) {
         composable(Screen.Home.route) {
             val viewModel: ListaViewModel = viewModel(
-                factory = ListaViewModel.Factory(listaRepository)
+                factory = ListaViewModel.Factory(
+                    repository = listaRepository,
+                    itemRepository = itemListaRepository
+                )
             )
             HomeScreen(
                 viewModel = viewModel,

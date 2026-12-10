@@ -1,5 +1,6 @@
 package com.listaapp.data.mapper
 
+import com.listaapp.data.database.dao.ListaComContagem
 import com.listaapp.data.database.entity.ListaEntity
 import com.listaapp.domain.model.Lista
 import java.time.Instant
@@ -14,6 +15,19 @@ fun ListaEntity.toDomain(): Lista {
             Instant.ofEpochMilli(dataCriacao),
             ZoneId.systemDefault()
         )
+    )
+}
+
+fun ListaComContagem.toDomain(): Lista {
+    return Lista(
+        id = id,
+        nome = nome,
+        dataCriacao = LocalDateTime.ofInstant(
+            Instant.ofEpochMilli(dataCriacao),
+            ZoneId.systemDefault()
+        ),
+        totalItens = totalItens,
+        itensConcluidos = itensConcluidos
     )
 }
 

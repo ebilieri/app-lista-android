@@ -8,39 +8,76 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF1976D2),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFBBDEFB),
-    onPrimaryContainer = Color(0xFF0D47A1),
-    secondary = Color(0xFF43A047),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFC8E6C9),
-    onSecondaryContainer = Color(0xFF1B5E20),
-    surface = Color(0xFFFFFBFE),
-    onSurface = Color(0xFF1C1B1F),
+    primary = SagePrimaryLight,
+    onPrimary = SageOnPrimaryLight,
+    primaryContainer = SagePrimaryContainerLight,
+    onPrimaryContainer = SageOnPrimaryContainerLight,
+    secondary = SageSecondaryLight,
+    onSecondary = SageOnSecondaryLight,
+    secondaryContainer = SageSecondaryContainerLight,
+    onSecondaryContainer = SageOnSecondaryContainerLight,
+    tertiary = SageTertiaryLight,
+    onTertiary = SageOnTertiaryLight,
+    tertiaryContainer = SageTertiaryContainerLight,
+    onTertiaryContainer = SageOnTertiaryContainerLight,
+    error = SageErrorLight,
+    onError = SageOnErrorLight,
+    errorContainer = SageErrorContainerLight,
+    onErrorContainer = SageOnErrorContainerLight,
+    background = SageBackgroundLight,
+    onBackground = SageOnBackgroundLight,
+    surface = SageSurfaceLight,
+    onSurface = SageOnSurfaceLight,
+    surfaceVariant = SageSurfaceVariantLight,
+    onSurfaceVariant = SageOnSurfaceVariantLight,
+    surfaceContainerLowest = SageSurfaceContainerLowestLight,
+    surfaceContainerLow = SageSurfaceContainerLowLight,
+    surfaceContainer = SageSurfaceContainerLight,
+    surfaceContainerHigh = SageSurfaceContainerHighLight,
+    surfaceContainerHighest = SageSurfaceContainerHighestLight,
+    outline = SageOutlineLight,
+    outlineVariant = SageOutlineVariantLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF90CAF9),
-    onPrimary = Color(0xFF0D47A1),
-    primaryContainer = Color(0xFF1565C0),
-    onPrimaryContainer = Color(0xFFBBDEFB),
-    secondary = Color(0xFFA5D6A7),
-    onSecondary = Color(0xFF1B5E20),
-    secondaryContainer = Color(0xFF2E7D32),
-    onSecondaryContainer = Color(0xFFC8E6C9),
-    surface = Color(0xFF1C1B1F),
-    onSurface = Color(0xFFE6E1E5),
+    primary = SagePrimaryDark,
+    onPrimary = SageOnPrimaryDark,
+    primaryContainer = SagePrimaryContainerDark,
+    onPrimaryContainer = SageOnPrimaryContainerDark,
+    secondary = SageSecondaryDark,
+    onSecondary = SageOnSecondaryDark,
+    secondaryContainer = SageSecondaryContainerDark,
+    onSecondaryContainer = SageOnSecondaryContainerDark,
+    tertiary = SageTertiaryDark,
+    onTertiary = SageOnTertiaryDark,
+    tertiaryContainer = SageTertiaryContainerDark,
+    onTertiaryContainer = SageOnTertiaryContainerDark,
+    error = SageErrorDark,
+    onError = SageOnErrorDark,
+    errorContainer = SageErrorContainerDark,
+    onErrorContainer = SageOnErrorContainerDark,
+    background = SageBackgroundDark,
+    onBackground = SageOnBackgroundDark,
+    surface = SageSurfaceDark,
+    onSurface = SageOnSurfaceDark,
+    surfaceVariant = SageSurfaceVariantDark,
+    onSurfaceVariant = SageOnSurfaceVariantDark,
+    surfaceContainerLowest = SageSurfaceContainerLowestDark,
+    surfaceContainerLow = SageSurfaceContainerLowDark,
+    surfaceContainer = SageSurfaceContainerDark,
+    surfaceContainerHigh = SageSurfaceContainerHighDark,
+    surfaceContainerHighest = SageSurfaceContainerHighestDark,
+    outline = SageOutlineDark,
+    outlineVariant = SageOutlineVariantDark
 )
 
 @Composable
 fun ListaAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -54,6 +91,8 @@ fun ListaAppTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = ListaTypography,
+        shapes = ListaShapes,
         content = content
     )
 }
