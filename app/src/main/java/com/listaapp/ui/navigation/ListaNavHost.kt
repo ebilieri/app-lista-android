@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import com.listaapp.data.repository.ItemListaRepository
 import com.listaapp.data.repository.ListaRepository
 import com.listaapp.ui.screens.DetalhesListaScreen
 import com.listaapp.ui.screens.HomeScreen
+import com.listaapp.ui.screens.LaunchScreen
 import com.listaapp.ui.viewmodel.ItemListaViewModel
 import com.listaapp.ui.viewmodel.ListaViewModel
 
@@ -30,7 +32,7 @@ fun ListaNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Launch.route,
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { fullWidth -> fullWidth / 5 },
@@ -56,7 +58,37 @@ fun ListaNavHost(
             ) + fadeOut(animationSpec = tween(TRANSITION_DURATION_MS))
         }
     ) {
-        composable(Screen.Home.route) {
+        composable(
+            route = Screen.Launch.route,
+            enterTransition = { fadeIn(tween(150)) },
+            exitTransition = {
+                fadeOut(tween(320, easing = FastOutSlowInEasing)) +
+                    scaleOut(targetScale = 1.04f, animationSpec = tween(320, easing = FastOutSlowInEasing))
+            }
+        ) {
+            LaunchScreen(
+                onFinished = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Launch.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Home.route,
+            enterTransition = {
+                if (initialState.destination.route == Screen.Launch.route) {
+                    fadeIn(tween(340, easing = FastOutSlowInEasing))
+                } else {
+                    slideInHorizontally(
+                        initialOffsetX = { fullWidth -> fullWidth / 5 },
+                        animationSpec = tween(TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+                    ) + fadeIn(animationSpec = tween(TRANSITION_DURATION_MS))
+                }
+            }
+        ) {
             val viewModel: ListaViewModel = viewModel(
                 factory = ListaViewModel.Factory(
                     repository = listaRepository,
