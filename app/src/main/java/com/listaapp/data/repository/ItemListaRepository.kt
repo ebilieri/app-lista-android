@@ -19,17 +19,16 @@ class ItemListaRepository(private val itemListaDao: ItemListaDao) {
         return itemListaDao.getByListaIdOnce(listaId).map { it.toDomain() }
     }
 
-    suspend fun insert(item: ItemLista): Long {
-        val ordem = itemListaDao.getNextOrdem(item.listaId)
-        return itemListaDao.insert(item.copy(ordem = ordem).toEntity())
+    suspend fun insert(item: ItemLista): Long? {
+        return itemListaDao.insertIfNotDuplicate(item.toEntity())
     }
 
-    suspend fun restore(item: ItemLista): Long {
-        return itemListaDao.insert(item.toEntity())
+    suspend fun restore(item: ItemLista): Long? {
+        return itemListaDao.restoreIfNotDuplicate(item.toEntity())
     }
 
-    suspend fun update(item: ItemLista) {
-        itemListaDao.update(item.toEntity())
+    suspend fun update(item: ItemLista): Boolean {
+        return itemListaDao.updateIfNotDuplicate(item.toEntity())
     }
 
     suspend fun deleteById(id: Long) {

@@ -7,19 +7,21 @@ import com.listaapp.data.repository.ItemListaRepository
 import com.listaapp.data.repository.ListaRepository
 import com.listaapp.domain.model.ItemLista
 import com.listaapp.domain.model.Lista
+import com.listaapp.domain.model.OrdenacaoItem
+import com.listaapp.domain.model.normalizarDescricaoItem
+import com.listaapp.domain.model.ordenarPor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.Collator
-import java.util.Locale
-
-enum class OrdenacaoItem {
-    MANUAL,
-    NOME_ASC,
-    RECENTES
-}
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 data class DetalhesListaUiState(
     val lista: Lista? = null,
@@ -32,29 +34,44 @@ data class DetalhesListaUiState(
 
     val concluidosOrdenados: List<ItemLista>
         get() = itens.filter { it.concluido }.ordenarPor(ordenacao)
-}
 
-private fun List<ItemLista>.ordenarPor(ordenacao: OrdenacaoItem): List<ItemLista> {
-    return when (ordenacao) {
-        OrdenacaoItem.MANUAL -> sortedBy { it.ordem }
-        OrdenacaoItem.NOME_ASC -> {
-            val collator = Collator.getInstance(Locale.forLanguageTag("pt-BR")).apply {
-                strength = Collator.PRIMARY
-            }
-            sortedWith { a, b -> collator.compare(a.descricao.trim(), b.descricao.trim()) }
+    fun validarDescricaoItem(descricao: String, ignorarItemId: Long? = null): String? {
+        val normalizada = descricao.normalizarDescricaoItem()
+        if (normalizada.isEmpty()) return null
+        val duplicado = itens.firstOrNull { item ->
+            item.id != ignorarItemId &&
+                item.descricao.normalizarDescricaoItem() == normalizada
+        } ?: return null
+        return if (duplicado.concluido) {
+            "Esta tarefa já existe nas concluídas."
+        } else {
+            "Esta tarefa já existe nesta lista."
         }
-        OrdenacaoItem.RECENTES -> sortedByDescending { it.dataCriacao }
     }
 }
 
 class ItemListaViewModel(
     private val listaId: Long,
     private val listaRepository: ListaRepository,
-    private val itemRepository: ItemListaRepository
+    private val itemRepository: ItemListaRepository,
+    private val persistenciaScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DetalhesListaUiState())
     val uiState: StateFlow<DetalhesListaUiState> = _uiState.asStateFlow()
+
+    private val ordenacaoMutex = Mutex()
+    private val reorderMutex = Mutex()
+    private val pendingOrdenacaoUpdates = AtomicInteger(0)
+    private val pendingReorderUpdates = AtomicInteger(0)
+    private val ultimaOrdenacaoPendente = AtomicReference<OrdenacaoItem?>(null)
+    private val ultimasOrdensPendentes = AtomicReference<List<Pair<Long, Int>>?>(null)
+
+    @Volatile
+    private var listaCarregada = false
+
+    @Volatile
+    private var itensCarregados = false
 
     init {
         observarLista()
@@ -64,18 +81,33 @@ class ItemListaViewModel(
     private fun observarLista() {
         viewModelScope.launch {
             listaRepository.getById(listaId).collect { lista ->
-                _uiState.update { it.copy(lista = lista) }
+                listaCarregada = true
+                _uiState.update { state ->
+                    val ordenacaoAtualizada = if (pendingOrdenacaoUpdates.get() > 0) {
+                        state.ordenacao
+                    } else {
+                        lista?.ordenacao ?: state.ordenacao
+                    }
+                    state.copy(
+                        lista = lista?.copy(ordenacao = ordenacaoAtualizada),
+                        ordenacao = ordenacaoAtualizada,
+                        isLoading = !(listaCarregada && itensCarregados)
+                    )
+                }
             }
         }
     }
 
     private fun observarItens() {
         viewModelScope.launch {
-            itemRepository.getByListaId(listaId).collect { itens ->
-                _uiState.update {
-                    it.copy(
-                        itens = itens,
-                        isLoading = false
+            itemRepository.getByListaId(listaId).collect { itensDb ->
+                itensCarregados = true
+                _uiState.update { state ->
+                    val preservarOrdemOtimista = pendingReorderUpdates.get() > 0 &&
+                        mesmoConteudoSemOrdem(state.itens, itensDb)
+                    state.copy(
+                        itens = if (preservarOrdemOtimista) state.itens else itensDb,
+                        isLoading = !(listaCarregada && itensCarregados)
                     )
                 }
             }
@@ -83,25 +115,72 @@ class ItemListaViewModel(
     }
 
     fun alterarOrdenacao(ordenacao: OrdenacaoItem) {
+        if (_uiState.value.ordenacao == ordenacao) return
         _uiState.update { state ->
-            if (state.ordenacao == ordenacao) state else state.copy(ordenacao = ordenacao)
-        }
-    }
-
-    fun adicionarItem(descricao: String) {
-        viewModelScope.launch {
-            itemRepository.insert(
-                ItemLista(
-                    listaId = listaId,
-                    descricao = descricao.trim()
-                )
+            state.copy(
+                ordenacao = ordenacao,
+                lista = state.lista?.copy(ordenacao = ordenacao)
             )
         }
+        ultimaOrdenacaoPendente.set(ordenacao)
+        pendingOrdenacaoUpdates.incrementAndGet()
+        persistenciaScope.launch {
+            try {
+                ordenacaoMutex.withLock {
+                    while (true) {
+                        val proximaOrdenacao = ultimaOrdenacaoPendente.getAndSet(null) ?: break
+                        listaRepository.updateOrdenacao(listaId, proximaOrdenacao)
+                    }
+                }
+            } finally {
+                pendingOrdenacaoUpdates.decrementAndGet()
+            }
+        }
     }
 
-    fun editarItem(item: ItemLista, novaDescricao: String) {
+    fun validarDescricaoItem(descricao: String, ignorarItemId: Long? = null): String? {
+        return _uiState.value.validarDescricaoItem(descricao, ignorarItemId)
+    }
+
+    fun adicionarItem(
+        descricao: String,
+        onDuplicado: () -> Unit = {}
+    ) {
+        val descricaoLimpa = descricao.trim()
+        if (descricaoLimpa.isEmpty()) return
+        if (validarDescricaoItem(descricaoLimpa) != null) {
+            onDuplicado()
+            return
+        }
         viewModelScope.launch {
-            itemRepository.update(item.copy(descricao = novaDescricao.trim()))
+            val inseridoId = itemRepository.insert(
+                ItemLista(
+                    listaId = listaId,
+                    descricao = descricaoLimpa
+                )
+            )
+            if (inseridoId == null) {
+                onDuplicado()
+            }
+        }
+    }
+
+    fun editarItem(
+        item: ItemLista,
+        novaDescricao: String,
+        onDuplicado: () -> Unit = {}
+    ) {
+        val descricaoLimpa = novaDescricao.trim()
+        if (descricaoLimpa.isEmpty()) return
+        if (validarDescricaoItem(descricaoLimpa, ignorarItemId = item.id) != null) {
+            onDuplicado()
+            return
+        }
+        viewModelScope.launch {
+            val atualizado = itemRepository.update(item.copy(descricao = descricaoLimpa))
+            if (!atualizado) {
+                onDuplicado()
+            }
         }
     }
 
@@ -111,9 +190,15 @@ class ItemListaViewModel(
         }
     }
 
-    fun restaurarItem(item: ItemLista) {
+    fun restaurarItem(
+        item: ItemLista,
+        onDuplicado: () -> Unit = {}
+    ) {
         viewModelScope.launch {
-            itemRepository.restore(item)
+            val restauradoId = itemRepository.restore(item)
+            if (restauradoId == null) {
+                onDuplicado()
+            }
         }
     }
 
@@ -124,22 +209,39 @@ class ItemListaViewModel(
     }
 
     fun reordenarItens(pendentesOrdenados: List<ItemLista>) {
-        val concluidos = _uiState.value.itens
+        val itensAtuais = _uiState.value.itens
+        val idsReordenados = pendentesOrdenados.mapTo(HashSet()) { it.id }
+        val pendentesRestantes = itensAtuais
+            .filter { !it.concluido && it.id !in idsReordenados }
+            .ordenarPor(OrdenacaoItem.MANUAL)
+        val concluidos = itensAtuais
             .filter { it.concluido }
-            .sortedBy { it.ordem }
-        val todosComNovaOrdem = (pendentesOrdenados + concluidos).mapIndexed { index, item ->
-            item.copy(ordem = index)
-        }
+            .ordenarPor(OrdenacaoItem.MANUAL)
+        val todosComNovaOrdem = (pendentesOrdenados + pendentesRestantes + concluidos)
+            .mapIndexed { index, item -> item.copy(ordem = index) }
+
+        val ordensParaSalvar = todosComNovaOrdem.map { it.id to it.ordem }
         _uiState.update { it.copy(itens = todosComNovaOrdem) }
-        viewModelScope.launch {
-            itemRepository.updateOrdens(todosComNovaOrdem.map { it.id to it.ordem })
+        ultimasOrdensPendentes.set(ordensParaSalvar)
+        pendingReorderUpdates.incrementAndGet()
+        persistenciaScope.launch {
+            try {
+                reorderMutex.withLock {
+                    while (true) {
+                        val proximasOrdens = ultimasOrdensPendentes.getAndSet(null) ?: break
+                        itemRepository.updateOrdens(proximasOrdens)
+                    }
+                }
+            } finally {
+                pendingReorderUpdates.decrementAndGet()
+            }
         }
     }
 
     fun moverItem(item: ItemLista, deslocamento: Int) {
         val pendentes = _uiState.value.itens
             .filter { !it.concluido }
-            .sortedBy { it.ordem }
+            .ordenarPor(OrdenacaoItem.MANUAL)
             .toMutableList()
         val indiceAtual = pendentes.indexOfFirst { it.id == item.id }
         val novoIndice = indiceAtual + deslocamento
@@ -162,6 +264,15 @@ class ItemListaViewModel(
             val pendentes = itens.filter { !it.concluido }.ordenarPor(ordenacao)
             val concluidos = itens.filter { it.concluido }.ordenarPor(ordenacao)
             onPronto(lista, pendentes, concluidos)
+        }
+    }
+
+    private fun mesmoConteudoSemOrdem(a: List<ItemLista>, b: List<ItemLista>): Boolean {
+        if (a.size != b.size) return false
+        val mapaB = b.associateBy { it.id }
+        return a.all { itemA ->
+            val itemB = mapaB[itemA.id] ?: return@all false
+            itemA.descricao == itemB.descricao && itemA.concluido == itemB.concluido
         }
     }
 

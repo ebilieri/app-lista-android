@@ -7,6 +7,7 @@ import com.listaapp.data.repository.ItemListaRepository
 import com.listaapp.data.repository.ListaRepository
 import com.listaapp.domain.model.ItemLista
 import com.listaapp.domain.model.Lista
+import com.listaapp.domain.model.ordenarPor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,7 +88,9 @@ class ListaViewModel(
         viewModelScope.launch {
             val listaAtualizada = repository.getByIdOnce(lista.id) ?: lista
             val itens = itemRepository.getByListaIdOnce(lista.id)
-            val (concluidos, pendentes) = itens.partition { it.concluido }
+            val ordenacao = listaAtualizada.ordenacao
+            val pendentes = itens.filter { !it.concluido }.ordenarPor(ordenacao)
+            val concluidos = itens.filter { it.concluido }.ordenarPor(ordenacao)
             onPronto(listaAtualizada, pendentes, concluidos)
         }
     }

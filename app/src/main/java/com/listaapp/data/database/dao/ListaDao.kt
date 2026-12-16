@@ -13,6 +13,7 @@ data class ListaComContagem(
     val id: Long,
     val nome: String,
     val dataCriacao: Long,
+    val ordenacao: String,
     val totalItens: Int,
     val itensConcluidos: Int
 )
@@ -22,7 +23,7 @@ interface ListaDao {
 
     @Query(
         """
-        SELECT l.id, l.nome, l.dataCriacao,
+        SELECT l.id, l.nome, l.dataCriacao, l.ordenacao,
                COUNT(i.id) AS totalItens,
                COALESCE(SUM(CASE WHEN i.concluido = 1 THEN 1 ELSE 0 END), 0) AS itensConcluidos
         FROM listas l
@@ -35,7 +36,7 @@ interface ListaDao {
 
     @Query(
         """
-        SELECT l.id, l.nome, l.dataCriacao,
+        SELECT l.id, l.nome, l.dataCriacao, l.ordenacao,
                COUNT(i.id) AS totalItens,
                COALESCE(SUM(CASE WHEN i.concluido = 1 THEN 1 ELSE 0 END), 0) AS itensConcluidos
         FROM listas l
@@ -57,6 +58,9 @@ interface ListaDao {
 
     @Update
     suspend fun update(lista: ListaEntity)
+
+    @Query("UPDATE listas SET ordenacao = :ordenacao WHERE id = :id")
+    suspend fun updateOrdenacao(id: Long, ordenacao: String)
 
     @Delete
     suspend fun delete(lista: ListaEntity)

@@ -53,6 +53,7 @@ fun InputBottomSheet(
     confirmText: String = "Salvar",
     dismissText: String = "Cancelar",
     icon: ImageVector? = null,
+    validator: ((String) -> String?)? = null,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -66,7 +67,9 @@ fun InputBottomSheet(
         )
     }
     val focusRequester = remember { FocusRequester() }
-    val isValid = textFieldValue.text.isNotBlank()
+    val trimmedText = textFieldValue.text.trim()
+    val validationError = if (trimmedText.isNotEmpty()) validator?.invoke(trimmedText) else null
+    val isValid = trimmedText.isNotEmpty() && validationError == null
 
     LaunchedEffect(Unit) {
         delay(120)
@@ -128,13 +131,18 @@ fun InputBottomSheet(
                 } else {
                     null
                 },
+                isError = validationError != null,
+                supportingText = validationError?.let { erro ->
+                    { Text(text = erro) }
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.4f),
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.4f)
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.4f),
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.4f)
                 ),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
@@ -143,7 +151,7 @@ fun InputBottomSheet(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (isValid) {
-                            onConfirm(textFieldValue.text.trim())
+                            onConfirm(trimmedText)
                         }
                     }
                 ),
@@ -172,7 +180,7 @@ fun InputBottomSheet(
                 Button(
                     onClick = {
                         if (isValid) {
-                            onConfirm(textFieldValue.text.trim())
+                            onConfirm(trimmedText)
                         }
                     },
                     enabled = isValid,

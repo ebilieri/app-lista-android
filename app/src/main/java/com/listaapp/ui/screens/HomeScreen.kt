@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
@@ -87,10 +88,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     viewModel: ListaViewModel,
-    onListaClick: (Long) -> Unit
+    onListaClick: (Long) -> Unit,
+    onAbrirSobre: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showCriarSheet by remember { mutableStateOf(false) }
+    var showMenuPrincipal by remember { mutableStateOf(false) }
     var listaParaRenomear by remember { mutableStateOf<Lista?>(null) }
     var listaParaExcluir by remember { mutableStateOf<Lista?>(null) }
 
@@ -143,11 +146,42 @@ fun HomeScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 },
+                actions = {
+                    Box {
+                        IconButton(onClick = { showMenuPrincipal = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.MoreVert,
+                                contentDescription = "Menu"
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showMenuPrincipal,
+                            onDismissRequest = { showMenuPrincipal = false },
+                            shape = RoundedCornerShape(16.dp),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Sobre o sistema") },
+                                onClick = {
+                                    showMenuPrincipal = false
+                                    onAbrirSobre()
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Info,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                        }
+                    }
+                },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
                 )
             )
         },

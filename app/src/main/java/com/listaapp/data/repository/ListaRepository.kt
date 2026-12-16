@@ -4,6 +4,7 @@ import com.listaapp.data.database.dao.ListaDao
 import com.listaapp.data.mapper.toDomain
 import com.listaapp.data.mapper.toEntity
 import com.listaapp.domain.model.Lista
+import com.listaapp.domain.model.OrdenacaoItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -35,6 +36,10 @@ class ListaRepository(private val listaDao: ListaDao) {
 
     suspend fun update(lista: Lista) {
         listaDao.update(lista.toEntity())
+    }
+
+    suspend fun updateOrdenacao(id: Long, ordenacao: OrdenacaoItem) {
+        listaDao.updateOrdenacao(id, ordenacao.name)
     }
 
     suspend fun deleteById(id: Long) {

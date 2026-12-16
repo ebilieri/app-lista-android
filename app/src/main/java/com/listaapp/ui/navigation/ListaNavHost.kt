@@ -19,6 +19,7 @@ import com.listaapp.data.repository.ListaRepository
 import com.listaapp.ui.screens.DetalhesListaScreen
 import com.listaapp.ui.screens.HomeScreen
 import com.listaapp.ui.screens.LaunchScreen
+import com.listaapp.ui.screens.SobreScreen
 import com.listaapp.ui.viewmodel.ItemListaViewModel
 import com.listaapp.ui.viewmodel.ListaViewModel
 
@@ -99,7 +100,18 @@ fun ListaNavHost(
                 viewModel = viewModel,
                 onListaClick = { listaId ->
                     navController.navigate(Screen.DetalhesLista.createRoute(listaId))
+                },
+                onAbrirSobre = {
+                    navController.navigate(Screen.Sobre.route) {
+                        launchSingleTop = true
+                    }
                 }
+            )
+        }
+
+        composable(route = Screen.Sobre.route) {
+            SobreScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

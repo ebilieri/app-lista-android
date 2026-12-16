@@ -6,4 +6,5 @@ sealed class Screen(val route: String) {
     data object DetalhesLista : Screen("lista/{listaId}") {
         fun createRoute(listaId: Long) = "lista/$listaId"
     }
+    data object Sobre : Screen("sobre")
 }

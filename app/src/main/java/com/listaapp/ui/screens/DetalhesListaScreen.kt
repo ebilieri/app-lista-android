@@ -105,6 +105,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.listaapp.domain.model.ItemLista
+import com.listaapp.domain.model.OrdenacaoItem
 import com.listaapp.ui.components.ConfirmDialog
 import com.listaapp.ui.components.EmptyStateView
 import com.listaapp.ui.components.InputBottomSheet
@@ -112,7 +113,6 @@ import com.listaapp.ui.components.rememberReorderableDragState
 import com.listaapp.ui.util.ResultadoExportacao
 import com.listaapp.ui.util.WhatsAppExporter
 import com.listaapp.ui.viewmodel.ItemListaViewModel
-import com.listaapp.ui.viewmodel.OrdenacaoItem
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -153,8 +153,19 @@ fun DetalhesListaScreen(
         keySelector = { it.id },
         onCommit = { novaOrdem -> viewModel.reordenarItens(novaOrdem) }
     )
-    val pendentesExibidos = dragState.draggingItems ?: pendentesOrdenados
     val modoReordenacaoManual = uiState.ordenacao == OrdenacaoItem.MANUAL
+    val pendentesExibidos = if (modoReordenacaoManual) {
+        dragState.displayItems ?: pendentesOrdenados
+    } else {
+        pendentesOrdenados
+    }
+
+    fun exibirAvisoDuplicado() {
+        coroutineScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar("Esta tarefa já existe nesta lista.")
+        }
+    }
 
     fun excluirComDesfazer(item: ItemLista) {
         viewModel.removerItem(item.id)
@@ -166,7 +177,10 @@ fun DetalhesListaScreen(
                 duration = SnackbarDuration.Short
             )
             if (resultado == SnackbarResult.ActionPerformed) {
-                viewModel.restaurarItem(item)
+                viewModel.restaurarItem(
+                    item = item,
+                    onDuplicado = { exibirAvisoDuplicado() }
+                )
             }
         }
     }
@@ -315,6 +329,7 @@ fun DetalhesListaScreen(
                             OrdenacaoItensRow(
                                 ordenacaoAtual = uiState.ordenacao,
                                 onOrdenacaoChange = { novaOrdenacao ->
+                                    dragState.finishAndClearPending()
                                     viewModel.alterarOrdenacao(novaOrdenacao)
                                 }
                             )
@@ -349,12 +364,19 @@ fun DetalhesListaScreen(
                                 onEditar = { itemParaEditar = item },
                                 onPedirExclusao = { itemParaExcluir = item },
                                 onSwipeExcluir = { excluirComDesfazer(item) },
-                                onMoverParaCima = { viewModel.moverItem(item, -1) },
-                                onMoverParaBaixo = { viewModel.moverItem(item, 1) },
+                                onMoverParaCima = {
+                                    dragState.finishAndClearPending()
+                                    viewModel.moverItem(item, -1)
+                                },
+                                onMoverParaBaixo = {
+                                    dragState.finishAndClearPending()
+                                    viewModel.moverItem(item, 1)
+                                },
                                 onDragStart = { dragState.onDragStart(item.id) },
                                 onDrag = { deltaY -> dragState.onDrag(deltaY) },
                                 onDragEnd = { dragState.onDragEnd() },
                                 onDragCancel = { dragState.onDragCancel() },
+                                onDragInterrupted = { dragState.onDragInterruptedForItem(item.id) },
                                 modifier = itemModifier
                             )
                         }
@@ -394,6 +416,7 @@ fun DetalhesListaScreen(
                                     onDrag = {},
                                     onDragEnd = {},
                                     onDragCancel = {},
+                                    onDragInterrupted = {},
                                     modifier = Modifier.animateItem()
                                 )
                             }
@@ -411,8 +434,12 @@ fun DetalhesListaScreen(
             placeholder = "Ex.: Comprar café, enviar relatório...",
             confirmText = "Adicionar",
             icon = Icons.Rounded.Add,
+            validator = { texto -> uiState.validarDescricaoItem(texto) },
             onConfirm = { descricao ->
-                viewModel.adicionarItem(descricao)
+                viewModel.adicionarItem(
+                    descricao = descricao,
+                    onDuplicado = { exibirAvisoDuplicado() }
+                )
                 showAdicionarSheet = false
             },
             onDismiss = { showAdicionarSheet = false }
@@ -426,8 +453,13 @@ fun DetalhesListaScreen(
             initialValue = item.descricao,
             confirmText = "Salvar",
             icon = Icons.Rounded.Edit,
+            validator = { texto -> uiState.validarDescricaoItem(texto, ignorarItemId = item.id) },
             onConfirm = { novaDescricao ->
-                viewModel.editarItem(item, novaDescricao)
+                viewModel.editarItem(
+                    item = item,
+                    novaDescricao = novaDescricao,
+                    onDuplicado = { exibirAvisoDuplicado() }
+                )
                 itemParaEditar = null
             },
             onDismiss = { itemParaEditar = null }
@@ -664,6 +696,7 @@ private fun SwipeableItemCard(
     onDrag: (Float) -> Unit,
     onDragEnd: () -> Unit,
     onDragCancel: () -> Unit,
+    onDragInterrupted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
@@ -726,7 +759,8 @@ private fun SwipeableItemCard(
                 onDragStart = onDragStart,
                 onDrag = onDrag,
                 onDragEnd = onDragEnd,
-                onDragCancel = onDragCancel
+                onDragCancel = onDragCancel,
+                onDragInterrupted = onDragInterrupted
             )
         }
     )
@@ -748,7 +782,8 @@ private fun ItemCard(
     onDragStart: () -> Unit,
     onDrag: (Float) -> Unit,
     onDragEnd: () -> Unit,
-    onDragCancel: () -> Unit
+    onDragCancel: () -> Unit,
+    onDragInterrupted: () -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
@@ -756,6 +791,7 @@ private fun ItemCard(
     val latestOnDrag by rememberUpdatedState(onDrag)
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
     val latestOnDragCancel by rememberUpdatedState(onDragCancel)
+    val latestOnDragInterrupted by rememberUpdatedState(onDragInterrupted)
 
     val cardScale by animateFloatAsState(
         targetValue = if (isDragging) 1.02f else 1f,
@@ -849,15 +885,19 @@ private fun ItemCard(
                     modifier = Modifier
                         .size(48.dp)
                         .pointerInput(item.id) {
-                            detectDragGestures(
-                                onDragStart = { latestOnDragStart() },
-                                onDragEnd = { latestOnDragEnd() },
-                                onDragCancel = { latestOnDragCancel() },
-                                onDrag = { change, dragAmount ->
-                                    change.consume()
-                                    latestOnDrag(dragAmount.y)
-                                }
-                            )
+                            try {
+                                detectDragGestures(
+                                    onDragStart = { latestOnDragStart() },
+                                    onDragEnd = { latestOnDragEnd() },
+                                    onDragCancel = { latestOnDragCancel() },
+                                    onDrag = { change, dragAmount ->
+                                        change.consume()
+                                        latestOnDrag(dragAmount.y)
+                                    }
+                                )
+                            } finally {
+                                latestOnDragInterrupted()
+                            }
                         },
                     contentAlignment = Alignment.Center
                 ) {

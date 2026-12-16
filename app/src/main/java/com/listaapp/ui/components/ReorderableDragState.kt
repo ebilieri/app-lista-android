@@ -3,7 +3,9 @@ package com.listaapp.ui.components
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +35,35 @@ class ReorderableDragState<T>(
     var draggingItems by mutableStateOf<List<T>?>(null)
         private set
 
+    private var pendingCommittedItems by mutableStateOf<List<T>?>(null)
+    private var preCommitKeys: List<Long>? = null
+
+    val displayItems: List<T>?
+        get() = draggingItems ?: pendingCommittedItems
+
     private var initialKeys: List<Long> = emptyList()
 
+    fun syncWithExternalItems(externalItems: List<T>) {
+        if (pendingCommittedItems == null) return
+        val externalKeys = externalItems.map(keySelector)
+        if (externalKeys != preCommitKeys) {
+            pendingCommittedItems = null
+            preCommitKeys = null
+        }
+    }
+
+    fun finishAndClearPending() {
+        onDragEnd()
+        pendingCommittedItems = null
+        preCommitKeys = null
+    }
+
     fun onDragStart(itemId: Long) {
-        val source = itemsProvider()
+        val source = pendingCommittedItems ?: itemsProvider()
         if (source.size < 2) return
         if (source.none { keySelector(it) == itemId }) return
+        pendingCommittedItems = null
+        preCommitKeys = null
         draggingItems = source
         draggingItemId = itemId
         draggingItemOffsetY = 0f
@@ -55,21 +80,27 @@ class ReorderableDragState<T>(
     fun onDragEnd() {
         val currentId = draggingItemId ?: return
         val finalItems = draggingItems ?: return
-        val changed = finalItems.map(keySelector) != initialKeys
+        val previousKeys = initialKeys
+        val changed = finalItems.map(keySelector) != previousKeys
         draggingItemId = null
         draggingItemOffsetY = 0f
         draggingItems = null
         initialKeys = emptyList()
         if (changed && finalItems.any { keySelector(it) == currentId }) {
+            pendingCommittedItems = finalItems
+            preCommitKeys = previousKeys
             onCommit(finalItems)
         }
     }
 
     fun onDragCancel() {
-        draggingItemId = null
-        draggingItemOffsetY = 0f
-        draggingItems = null
-        initialKeys = emptyList()
+        onDragEnd()
+    }
+
+    fun onDragInterruptedForItem(itemId: Long) {
+        if (draggingItemId == itemId) {
+            onDragEnd()
+        }
     }
 
     fun computeOverscroll(thresholdPx: Float, maxSpeedPx: Float): Float {
@@ -114,6 +145,8 @@ class ReorderableDragState<T>(
         val visibleItems = listState.layoutInfo.visibleItemsInfo
         val itemInfo = visibleItems.firstOrNull { it.key == draggedId } ?: return
         val draggedCenter = itemInfo.offset + draggingItemOffsetY + itemInfo.size / 2f
+        val firstVisibleIndex = listState.firstVisibleItemIndex
+        val firstVisibleOffset = listState.firstVisibleItemScrollOffset
 
         if (draggingItemOffsetY > 0f && currentIndex < activeItems.lastIndex) {
             val nextId = keySelector(activeItems[currentIndex + 1])
@@ -126,6 +159,9 @@ class ReorderableDragState<T>(
                 val moved = mutable.removeAt(currentIndex)
                 mutable.add(currentIndex + 1, moved)
                 draggingItems = mutable
+                if (itemInfo.index == firstVisibleIndex || nextInfo.index == firstVisibleIndex) {
+                    listState.requestScrollToItem(firstVisibleIndex, firstVisibleOffset)
+                }
                 val delta = (nextInfo.offset + nextInfo.size) - (itemInfo.offset + itemInfo.size)
                 draggingItemOffsetY -= delta
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -141,6 +177,9 @@ class ReorderableDragState<T>(
                 val moved = mutable.removeAt(currentIndex)
                 mutable.add(currentIndex - 1, moved)
                 draggingItems = mutable
+                if (itemInfo.index == firstVisibleIndex || prevInfo.index == firstVisibleIndex) {
+                    listState.requestScrollToItem(firstVisibleIndex, firstVisibleOffset)
+                }
                 val delta = itemInfo.offset - prevInfo.offset
                 draggingItemOffsetY += delta
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -167,6 +206,16 @@ fun <T> rememberReorderableDragState(
             itemsProvider = { currentItems },
             onCommit = { currentOnCommit(it) }
         )
+    }
+
+    SideEffect {
+        dragState.syncWithExternalItems(items)
+    }
+
+    DisposableEffect(dragState) {
+        onDispose {
+            dragState.onDragEnd()
+        }
     }
 
     val density = LocalDensity.current

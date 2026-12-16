@@ -8,15 +8,16 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.listaapp.data.database.entity.ItemListaEntity
+import com.listaapp.domain.model.normalizarDescricaoItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ItemListaDao {
 
-    @Query("SELECT * FROM itens_lista WHERE listaId = :listaId ORDER BY ordem ASC")
+    @Query("SELECT * FROM itens_lista WHERE listaId = :listaId ORDER BY ordem ASC, id ASC")
     fun getByListaId(listaId: Long): Flow<List<ItemListaEntity>>
 
-    @Query("SELECT * FROM itens_lista WHERE listaId = :listaId ORDER BY ordem ASC")
+    @Query("SELECT * FROM itens_lista WHERE listaId = :listaId ORDER BY ordem ASC, id ASC")
     suspend fun getByListaIdOnce(listaId: Long): List<ItemListaEntity>
 
     @Query("SELECT * FROM itens_lista WHERE id = :id")
@@ -25,8 +26,43 @@ interface ItemListaDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: ItemListaEntity): Long
 
+    @Transaction
+    suspend fun insertIfNotDuplicate(item: ItemListaEntity): Long? {
+        val descricaoNormalizada = item.descricao.normalizarDescricaoItem()
+        if (descricaoNormalizada.isEmpty()) return null
+        val existentes = getByListaIdOnce(item.listaId)
+        if (existentes.any { it.descricao.normalizarDescricaoItem() == descricaoNormalizada }) {
+            return null
+        }
+        val ordem = getNextOrdem(item.listaId)
+        return insert(item.copy(descricao = item.descricao.trim(), ordem = ordem))
+    }
+
     @Update
     suspend fun update(item: ItemListaEntity)
+
+    @Transaction
+    suspend fun updateIfNotDuplicate(item: ItemListaEntity): Boolean {
+        val descricaoNormalizada = item.descricao.normalizarDescricaoItem()
+        if (descricaoNormalizada.isEmpty()) return false
+        val existentes = getByListaIdOnce(item.listaId)
+        if (existentes.any { it.id != item.id && it.descricao.normalizarDescricaoItem() == descricaoNormalizada }) {
+            return false
+        }
+        update(item.copy(descricao = item.descricao.trim()))
+        return true
+    }
+
+    @Transaction
+    suspend fun restoreIfNotDuplicate(item: ItemListaEntity): Long? {
+        val descricaoNormalizada = item.descricao.normalizarDescricaoItem()
+        if (descricaoNormalizada.isEmpty()) return null
+        val existentes = getByListaIdOnce(item.listaId)
+        if (existentes.any { it.id != item.id && it.descricao.normalizarDescricaoItem() == descricaoNormalizada }) {
+            return null
+        }
+        return insert(item)
+    }
 
     @Delete
     suspend fun delete(item: ItemListaEntity)
