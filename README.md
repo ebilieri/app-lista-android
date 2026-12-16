@@ -45,7 +45,7 @@ Aplicativo Android nativo desenvolvido em **Kotlin** e **Jetpack Compose** para 
 | Banco de Dados Local | Room (`room-runtime`, `room-ktx`) + SQLite | `2.8.4` |
 | Geração de Código | KSP (Kotlin Symbol Processing) | `2.3.6` |
 | Build | Android Gradle Plugin / Gradle | `9.5.3` / `9.9.3` |
-| SDK Android | `minSdk 26` · `targetSdk 35` · `compileSdk 36` | Android 8.0+ |
+| SDK Android | `minSdk 26` · `targetSdk 36` · `compileSdk 36` | Android 8.0+ |
 
 ---
 
