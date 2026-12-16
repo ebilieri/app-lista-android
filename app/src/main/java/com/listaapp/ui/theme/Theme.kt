@@ -75,7 +75,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun ListaAppTheme(
+fun AnotaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit

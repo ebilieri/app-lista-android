@@ -145,7 +145,7 @@ class ListaReminderScheduler(private val context: Context) {
     }
 
     companion object {
-        const val ACTION_REMINDER = "com.listaapp.action.LISTA_REMINDER"
+        const val ACTION_REMINDER = "br.com.ebilieri.anotai.action.LISTA_REMINDER"
         const val EXTRA_LISTA_ID = "extra_lista_id"
         const val EXTRA_SCHEDULED_AT = "extra_scheduled_at"
         private const val REQUEST_CODE_OFFSET = 20_000

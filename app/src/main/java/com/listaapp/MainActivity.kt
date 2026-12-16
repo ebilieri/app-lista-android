@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.rememberNavController
 import com.listaapp.notifications.NotificationHelper
 import com.listaapp.ui.navigation.ListaNavHost
-import com.listaapp.ui.theme.ListaAppTheme
+import com.listaapp.ui.theme.AnotaiTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -22,10 +22,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         pendingListaIdFromNotification = extractListaId(intent)
-        val app = application as ListaApp
+        val app = application as AnotaiApp
 
         setContent {
-            ListaAppTheme {
+            AnotaiTheme {
                 val navController = rememberNavController()
                 ListaNavHost(
                     navController = navController,

@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ListaApp"
+rootProject.name = "Anotai"
 include(":app")

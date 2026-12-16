@@ -56,7 +56,7 @@ O aplicativo segue uma arquitetura em camadas inspirada em **MVVM + Repository**
 
 ```text
 app/src/main/java/com/listaapp/
-├── ListaApp.kt                       # Inicialização lazy do banco e repositórios
+├── AnotaiApp.kt                      # Inicialização lazy do banco, notificações e repositórios
 ├── MainActivity.kt                   # Activity principal com edge-to-edge e tema Compose
 ├── data/
 │   ├── database/

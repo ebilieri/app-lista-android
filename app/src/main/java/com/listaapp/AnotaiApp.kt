@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class ListaApp : Application() {
+class AnotaiApp : Application() {
 
     val database by lazy { ListaDatabase.getInstance(this) }
     val listaRepository by lazy { ListaRepository(database.listaDao()) }
