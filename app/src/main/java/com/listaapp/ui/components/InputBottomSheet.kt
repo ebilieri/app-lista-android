@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +56,8 @@ fun InputBottomSheet(
     dismissText: String = "Cancelar",
     icon: ImageVector? = null,
     validator: ((String) -> String?)? = null,
+    confirmEnabled: Boolean = true,
+    extraContent: (@Composable () -> Unit)? = null,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -69,7 +73,7 @@ fun InputBottomSheet(
     val focusRequester = remember { FocusRequester() }
     val trimmedText = textFieldValue.text.trim()
     val validationError = if (trimmedText.isNotEmpty()) validator?.invoke(trimmedText) else null
-    val isValid = trimmedText.isNotEmpty() && validationError == null
+    val isValid = trimmedText.isNotEmpty() && validationError == null && confirmEnabled
 
     LaunchedEffect(Unit) {
         delay(120)
@@ -90,6 +94,7 @@ fun InputBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
         ) {
@@ -159,6 +164,11 @@ fun InputBottomSheet(
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
             )
+
+            if (extraContent != null) {
+                Spacer(modifier = Modifier.height(14.dp))
+                extraContent()
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 

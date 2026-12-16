@@ -7,6 +7,8 @@ import com.listaapp.domain.model.Lista
 import com.listaapp.domain.model.OrdenacaoItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 class ListaRepository(private val listaDao: ListaDao) {
 
@@ -30,6 +32,10 @@ class ListaRepository(private val listaDao: ListaDao) {
         return listaDao.getByIdOnce(id)?.toDomain()
     }
 
+    suspend fun getComAgendamentoPendente(): List<Lista> {
+        return listaDao.getComAgendamentoPendente().map { it.toDomain() }
+    }
+
     suspend fun insert(lista: Lista): Long {
         return listaDao.insert(lista.toEntity())
     }
@@ -40,6 +46,24 @@ class ListaRepository(private val listaDao: ListaDao) {
 
     suspend fun updateOrdenacao(id: Long, ordenacao: OrdenacaoItem) {
         listaDao.updateOrdenacao(id, ordenacao.name)
+    }
+
+    suspend fun updateAgendamento(
+        id: Long,
+        dataExecucao: LocalDateTime?,
+        notificacaoEnviada: Boolean = false
+    ) {
+        val millis = dataExecucao
+            ?.withSecond(0)
+            ?.withNano(0)
+            ?.atZone(ZoneId.systemDefault())
+            ?.toInstant()
+            ?.toEpochMilli()
+        listaDao.updateAgendamento(id, millis, notificacaoEnviada)
+    }
+
+    suspend fun marcarNotificacaoComoEnviadaSePendente(id: Long): Boolean {
+        return listaDao.marcarNotificacaoComoEnviadaSePendente(id) > 0
     }
 
     suspend fun deleteById(id: Long) {

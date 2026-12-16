@@ -7,6 +7,8 @@ data class Lista(
     val nome: String,
     val dataCriacao: LocalDateTime = LocalDateTime.now(),
     val ordenacao: OrdenacaoItem = OrdenacaoItem.MANUAL,
+    val dataExecucao: LocalDateTime? = null,
+    val notificacaoEnviada: Boolean = false,
     val totalItens: Int = 0,
     val itensConcluidos: Int = 0
 ) {

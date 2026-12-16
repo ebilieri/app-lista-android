@@ -19,3 +19,23 @@ fun LocalDateTime.formatarDataAmigavel(hoje: LocalDate = LocalDate.now()): Strin
         else -> format(dataCompletaFormatter)
     }
 }
+
+fun LocalDateTime.formatarAgendamento(hoje: LocalDate = LocalDate.now()): String {
+    val data = toLocalDate()
+    val hora = format(horaFormatter)
+    return when {
+        data == hoje -> "Hoje às $hora"
+        data == hoje.plusDays(1) -> "Amanhã às $hora"
+        data == hoje.minusDays(1) -> "Ontem às $hora"
+        data.year == hoje.year -> "${format(diaMesFormatter).replace(".", "")} às $hora"
+        else -> "${format(dataCompletaFormatter)} às $hora"
+    }
+}
+
+fun LocalDate.formatarDataCurta(): String {
+    return format(dataCompletaFormatter)
+}
+
+fun LocalDateTime.formatarHora(): String {
+    return format(horaFormatter)
+}

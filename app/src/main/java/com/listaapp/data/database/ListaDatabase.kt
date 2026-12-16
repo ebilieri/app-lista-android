@@ -13,7 +13,7 @@ import com.listaapp.data.database.entity.ListaEntity
 
 @Database(
     entities = [ListaEntity::class, ItemListaEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class ListaDatabase : RoomDatabase() {
@@ -33,6 +33,17 @@ abstract class ListaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE listas ADD COLUMN dataExecucao INTEGER DEFAULT NULL"
+                )
+                db.execSQL(
+                    "ALTER TABLE listas ADD COLUMN notificacaoEnviada INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
         fun getInstance(context: Context): ListaDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -40,7 +51,7 @@ abstract class ListaDatabase : RoomDatabase() {
                     ListaDatabase::class.java,
                     "lista_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 INSTANCE = instance
                 instance

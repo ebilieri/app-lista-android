@@ -10,6 +10,7 @@ import com.listaapp.domain.model.Lista
 import com.listaapp.domain.model.OrdenacaoItem
 import com.listaapp.domain.model.normalizarDescricaoItem
 import com.listaapp.domain.model.ordenarPor
+import com.listaapp.notifications.ListaReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -54,6 +56,7 @@ class ItemListaViewModel(
     private val listaId: Long,
     private val listaRepository: ListaRepository,
     private val itemRepository: ItemListaRepository,
+    private val reminderScheduler: ListaReminderScheduler,
     private val persistenciaScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : ViewModel() {
 
@@ -135,6 +138,45 @@ class ItemListaViewModel(
             } finally {
                 pendingOrdenacaoUpdates.decrementAndGet()
             }
+        }
+    }
+
+    fun agendarExecucao(dataExecucao: LocalDateTime) {
+        val dataNormalizada = dataExecucao.withSecond(0).withNano(0)
+        _uiState.update { state ->
+            state.copy(
+                lista = state.lista?.copy(
+                    dataExecucao = dataNormalizada,
+                    notificacaoEnviada = false
+                )
+            )
+        }
+        persistenciaScope.launch {
+            listaRepository.updateAgendamento(
+                id = listaId,
+                dataExecucao = dataNormalizada,
+                notificacaoEnviada = false
+            )
+            reminderScheduler.schedule(listaId, dataNormalizada)
+        }
+    }
+
+    fun removerAgendamento() {
+        _uiState.update { state ->
+            state.copy(
+                lista = state.lista?.copy(
+                    dataExecucao = null,
+                    notificacaoEnviada = false
+                )
+            )
+        }
+        persistenciaScope.launch {
+            reminderScheduler.cancel(listaId)
+            listaRepository.updateAgendamento(
+                id = listaId,
+                dataExecucao = null,
+                notificacaoEnviada = false
+            )
         }
     }
 
@@ -279,11 +321,17 @@ class ItemListaViewModel(
     class Factory(
         private val listaId: Long,
         private val listaRepository: ListaRepository,
-        private val itemRepository: ItemListaRepository
+        private val itemRepository: ItemListaRepository,
+        private val reminderScheduler: ListaReminderScheduler
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return ItemListaViewModel(listaId, listaRepository, itemRepository) as T
+            return ItemListaViewModel(
+                listaId = listaId,
+                listaRepository = listaRepository,
+                itemRepository = itemRepository,
+                reminderScheduler = reminderScheduler
+            ) as T
         }
     }
 }

@@ -34,6 +34,9 @@ PRINCIPAIS FUNCIONALIDADES
 • Múltiplas listas organizadas
 Crie quantas listas precisar (Mercado, Trabalho, Casa, Viagem...) e acompanhe o progresso de cada uma com barra visual e contagem de tarefas pendentes e concluídas.
 
+• Lembrete agendado sem incômodo
+Defina uma data e hora para executar qualquer lista e receba uma única notificação discreta no horário escolhido — abrindo a lista diretamente ao tocar no aviso.
+
 • Ordenação salva do seu jeito
 Ordene suas listas por Recentes ou A–Z. Dentro de cada lista, escolha entre ordenação Manual, Alfabética (A–Z) ou Recentes — sua preferência fica salva automaticamente.
 
@@ -70,6 +73,7 @@ Projeto acadêmico criado com auxílio de IA e orquestrado pelo desenvolvedor Em
 Primeira versão do Anotaí!
 
 • Criação, edição e exclusão de listas e tarefas 100% offline
+• Agendamento de data e hora por lista com notificação única e discreta
 • Ordenação persistida por lista (Manual com arrastar e soltar, A–Z e Recentes)
 • Bloqueio automático de tarefas duplicadas na mesma lista
 • Barra de progresso e seção recolhível de concluídas

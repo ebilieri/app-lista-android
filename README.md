@@ -10,6 +10,7 @@ Aplicativo Android nativo desenvolvido em **Kotlin** e **Jetpack Compose** para 
 
 ### Gestão de Listas
 - **Criar, renomear e excluir listas** com validação de entrada via *bottom sheet* e diálogo de confirmação para exclusão.
+- **Agendamento de execução com notificação única**: defina data e hora para executar uma lista (com atalhos rápidos e seletores Material 3) e receba **uma única notificação discreta** no horário agendado, com permissão solicitada apenas no momento do agendamento, abertura direta da lista ao tocar no aviso e reagendamento automático após reinicialização do aparelho.
 - **Resumo e progresso**: exibe o total de listas, quantidade de tarefas pendentes, barra de progresso individual e data amigável de criação.
 - **Ordenação de listas**: alterne rapidamente entre **Recentes** e **A–Z**.
 - **Menu principal**: acesso direto à tela **Sobre o sistema** pela barra superior.
@@ -59,12 +60,12 @@ app/src/main/java/com/listaapp/
 ├── MainActivity.kt                   # Activity principal com edge-to-edge e tema Compose
 ├── data/
 │   ├── database/
-│   │   ├── ListaDatabase.kt          # RoomDatabase (v2 com MIGRATION_1_2)
+│   │   ├── ListaDatabase.kt          # RoomDatabase (v3 com MIGRATION_1_2 e MIGRATION_2_3)
 │   │   ├── dao/
-│   │   │   ├── ListaDao.kt           # Consultas de listas, contagem e ordenação
+│   │   │   ├── ListaDao.kt           # Consultas de listas, contagem, ordenação e agendamento
 │   │   │   └── ItemListaDao.kt       # CRUD transacional, anti-duplicidade e reordenação
 │   │   └── entity/
-│   │       ├── ListaEntity.kt        # Tabela `listas` (id, nome, dataCriacao, ordenacao)
+│   │       ├── ListaEntity.kt        # Tabela `listas` (id, nome, dataCriacao, ordenacao, dataExecucao, notificacaoEnviada)
 │   │       └── ItemListaEntity.kt    # Tabela `itens_lista` (FK CASCADE -> listas.id)
 │   ├── mapper/                       # Conversões Entity <-> Domain
 │   └── repository/                   # Abstração de acesso aos dados (Lista / ItemLista)
@@ -73,8 +74,13 @@ app/src/main/java/com/listaapp/
 │       ├── Lista.kt                  # Modelo de domínio de lista e cálculo de progresso
 │       ├── ItemLista.kt              # Modelo de item e normalização de descrição
 │       └── OrdenacaoItem.kt          # Enum de ordenação e comparadores determinísticos
+├── notifications/
+│   ├── NotificationHelper.kt         # Canal de notificação e disparo não abusivo (auto-cancel, alerta único)
+│   ├── ListaReminderScheduler.kt     # Agendamento via AlarmManager e recuperação pós-boot
+│   ├── ListaReminderReceiver.kt      # Disparo único atômico com supressão se tudo já estiver concluído
+│   └── BootReceiver.kt               # Reagendamento de lembretes futuros após reinicialização
 └── ui/
-    ├── components/                   # BottomSheet, ConfirmDialog, EmptyState, DragState
+    ├── components/                   # InputBottomSheet, AgendamentoBottomSheet, ConfirmDialog, EmptyState, DragState
     ├── navigation/                   # Rotas (Screen) e ListaNavHost com transições
     ├── screens/                      # LaunchScreen, HomeScreen, DetalhesListaScreen, SobreScreen
     ├── theme/                        # Paleta Verde Sálvia (claro/escuro), tipografia e formas
@@ -83,9 +89,10 @@ app/src/main/java/com/listaapp/
 ```
 
 ### Banco de Dados (Room)
-- **`listas`**: armazena `id`, `nome`, `dataCriacao` e `ordenacao` (`MANUAL`, `NOME_ASC`, `RECENTES`).
+- **`listas`**: armazena `id`, `nome`, `dataCriacao`, `ordenacao` (`MANUAL`, `NOME_ASC`, `RECENTES`), `dataExecucao` (nullable) e `notificacaoEnviada`.
 - **`itens_lista`**: armazena `id`, `listaId` (chave estrangeira com `ON DELETE CASCADE`), `descricao`, `concluido`, `ordem` e `dataCriacao`.
 - **Migração `1 → 2`**: adiciona a coluna `ordenacao` com valor padrão `'MANUAL'` preservando todos os dados existentes.
+- **Migração `2 → 3`**: adiciona as colunas `dataExecucao` (`INTEGER DEFAULT NULL`) e `notificacaoEnviada` (`INTEGER NOT NULL DEFAULT 0`) preservando todos os dados existentes.
 
 ---
 

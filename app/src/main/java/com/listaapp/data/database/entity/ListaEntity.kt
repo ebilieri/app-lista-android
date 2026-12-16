@@ -12,5 +12,8 @@ data class ListaEntity(
     val nome: String,
     val dataCriacao: Long,
     @ColumnInfo(defaultValue = "MANUAL")
-    val ordenacao: String = OrdenacaoItem.MANUAL.name
+    val ordenacao: String = OrdenacaoItem.MANUAL.name,
+    val dataExecucao: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val notificacaoEnviada: Boolean = false
 )

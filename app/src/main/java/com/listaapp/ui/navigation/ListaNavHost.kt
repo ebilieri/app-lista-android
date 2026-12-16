@@ -8,6 +8,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -16,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.listaapp.data.repository.ItemListaRepository
 import com.listaapp.data.repository.ListaRepository
+import com.listaapp.notifications.ListaReminderScheduler
 import com.listaapp.ui.screens.DetalhesListaScreen
 import com.listaapp.ui.screens.HomeScreen
 import com.listaapp.ui.screens.LaunchScreen
@@ -29,11 +32,32 @@ private const val TRANSITION_DURATION_MS = 280
 fun ListaNavHost(
     navController: NavHostController,
     listaRepository: ListaRepository,
-    itemListaRepository: ItemListaRepository
+    itemListaRepository: ItemListaRepository,
+    reminderScheduler: ListaReminderScheduler,
+    pendingListaId: Long? = null,
+    onPendingListaConsumed: () -> Unit = {}
 ) {
+    val startDestination = remember {
+        if (pendingListaId != null) Screen.Home.route else Screen.Launch.route
+    }
+
+    LaunchedEffect(pendingListaId) {
+        val targetId = pendingListaId ?: return@LaunchedEffect
+        if (navController.currentDestination?.route == Screen.Launch.route) {
+            navController.navigate(Screen.Home.route) {
+                popUpTo(Screen.Launch.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+        navController.navigate(Screen.DetalhesLista.createRoute(targetId)) {
+            launchSingleTop = true
+        }
+        onPendingListaConsumed()
+    }
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Launch.route,
+        startDestination = startDestination,
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { fullWidth -> fullWidth / 5 },
@@ -93,7 +117,8 @@ fun ListaNavHost(
             val viewModel: ListaViewModel = viewModel(
                 factory = ListaViewModel.Factory(
                     repository = listaRepository,
-                    itemRepository = itemListaRepository
+                    itemRepository = itemListaRepository,
+                    reminderScheduler = reminderScheduler
                 )
             )
             HomeScreen(
@@ -126,7 +151,8 @@ fun ListaNavHost(
                 factory = ItemListaViewModel.Factory(
                     listaId = listaId,
                     listaRepository = listaRepository,
-                    itemRepository = itemListaRepository
+                    itemRepository = itemListaRepository,
+                    reminderScheduler = reminderScheduler
                 )
             )
             DetalhesListaScreen(

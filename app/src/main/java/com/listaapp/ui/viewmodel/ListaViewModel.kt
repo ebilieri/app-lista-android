@@ -8,12 +8,14 @@ import com.listaapp.data.repository.ListaRepository
 import com.listaapp.domain.model.ItemLista
 import com.listaapp.domain.model.Lista
 import com.listaapp.domain.model.ordenarPor
+import com.listaapp.notifications.ListaReminderScheduler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 enum class OrdenacaoLista {
     DATA, NOME
@@ -27,7 +29,8 @@ data class ListasUiState(
 
 class ListaViewModel(
     private val repository: ListaRepository,
-    private val itemRepository: ItemListaRepository
+    private val itemRepository: ItemListaRepository,
+    private val reminderScheduler: ListaReminderScheduler
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ListasUiState())
@@ -63,9 +66,19 @@ class ListaViewModel(
         observarListas()
     }
 
-    fun criarLista(nome: String) {
+    fun criarLista(nome: String, dataExecucao: LocalDateTime? = null) {
+        val dataNormalizada = dataExecucao?.withSecond(0)?.withNano(0)
         viewModelScope.launch {
-            repository.insert(Lista(nome = nome.trim()))
+            val novoId = repository.insert(
+                Lista(
+                    nome = nome.trim(),
+                    dataExecucao = dataNormalizada,
+                    notificacaoEnviada = false
+                )
+            )
+            if (dataNormalizada != null && novoId > 0L) {
+                reminderScheduler.schedule(novoId, dataNormalizada)
+            }
         }
     }
 
@@ -77,7 +90,31 @@ class ListaViewModel(
 
     fun excluirLista(id: Long) {
         viewModelScope.launch {
+            reminderScheduler.cancel(id)
             repository.deleteById(id)
+        }
+    }
+
+    fun agendarExecucao(listaId: Long, dataExecucao: LocalDateTime) {
+        val dataNormalizada = dataExecucao.withSecond(0).withNano(0)
+        viewModelScope.launch {
+            repository.updateAgendamento(
+                id = listaId,
+                dataExecucao = dataNormalizada,
+                notificacaoEnviada = false
+            )
+            reminderScheduler.schedule(listaId, dataNormalizada)
+        }
+    }
+
+    fun removerAgendamento(listaId: Long) {
+        viewModelScope.launch {
+            reminderScheduler.cancel(listaId)
+            repository.updateAgendamento(
+                id = listaId,
+                dataExecucao = null,
+                notificacaoEnviada = false
+            )
         }
     }
 
@@ -97,11 +134,12 @@ class ListaViewModel(
 
     class Factory(
         private val repository: ListaRepository,
-        private val itemRepository: ItemListaRepository
+        private val itemRepository: ItemListaRepository,
+        private val reminderScheduler: ListaReminderScheduler
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return ListaViewModel(repository, itemRepository) as T
+            return ListaViewModel(repository, itemRepository, reminderScheduler) as T
         }
     }
 }

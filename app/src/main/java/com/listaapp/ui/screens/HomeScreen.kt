@@ -1,10 +1,16 @@
 package com.listaapp.ui.screens
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +39,9 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.NotificationAdd
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SortByAlpha
@@ -54,6 +63,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -74,15 +84,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.listaapp.domain.model.Lista
+import com.listaapp.notifications.NotificationHelper
+import com.listaapp.ui.components.AgendamentoBottomSheet
+import com.listaapp.ui.components.AgendamentoSelectorFields
 import com.listaapp.ui.components.ConfirmDialog
 import com.listaapp.ui.components.EmptyStateView
 import com.listaapp.ui.components.InputBottomSheet
+import com.listaapp.ui.components.sugerirDataHoraInicial
 import com.listaapp.ui.util.ResultadoExportacao
 import com.listaapp.ui.util.WhatsAppExporter
+import com.listaapp.ui.util.formatarAgendamento
 import com.listaapp.ui.util.formatarDataAmigavel
 import com.listaapp.ui.viewmodel.ListaViewModel
 import com.listaapp.ui.viewmodel.OrdenacaoLista
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,6 +112,8 @@ fun HomeScreen(
     var showMenuPrincipal by remember { mutableStateOf(false) }
     var listaParaRenomear by remember { mutableStateOf<Lista?>(null) }
     var listaParaExcluir by remember { mutableStateOf<Lista?>(null) }
+    var listaParaAgendar by remember { mutableStateOf<Lista?>(null) }
+    var agendamentoAguardandoPermissao by remember { mutableStateOf<String?>(null) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
@@ -108,6 +126,54 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
     val context = LocalContext.current
+
+    val permissaoNotificacaoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { concedida ->
+        val horario = agendamentoAguardandoPermissao
+        agendamentoAguardandoPermissao = null
+        coroutineScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            if (concedida) {
+                val msg = if (horario != null) {
+                    "Lembrete agendado para $horario."
+                } else {
+                    "Lembrete agendado."
+                }
+                snackbarHostState.showSnackbar(msg)
+            } else {
+                snackbarHostState.showSnackbar(
+                    "Horário salvo. Ative as notificações nas configurações para receber o aviso."
+                )
+            }
+        }
+    }
+
+    fun notificarAgendamentoEVerificarPermissao(dataHora: LocalDateTime) {
+        val horarioTexto = dataHora.formatarAgendamento()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !NotificationHelper.hasNotificationPermission(context)
+        ) {
+            agendamentoAguardandoPermissao = horarioTexto
+            permissaoNotificacaoLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                if (NotificationHelper.hasNotificationPermission(context)) {
+                    snackbarHostState.showSnackbar("Lembrete agendado para $horarioTexto.")
+                } else {
+                    snackbarHostState.showSnackbar(
+                        "Horário salvo. Ative as notificações nas configurações para receber o aviso."
+                    )
+                }
+            }
+        }
+    }
+
+    fun salvarAgendamentoComPermissao(listaId: Long, dataHora: LocalDateTime) {
+        viewModel.agendarExecucao(listaId, dataHora)
+        notificarAgendamentoEVerificarPermissao(dataHora)
+    }
 
     fun exportarLista(lista: Lista) {
         viewModel.carregarItensParaExportacao(lista) { listaAtualizada, pendentes, concluidos ->
@@ -267,6 +333,7 @@ fun HomeScreen(
                         ListaCard(
                             lista = lista,
                             onClick = { onListaClick(lista.id) },
+                            onAgendar = { listaParaAgendar = lista },
                             onExportar = { exportarLista(lista) },
                             onRenomear = { listaParaRenomear = lista },
                             onExcluir = { listaParaExcluir = lista },
@@ -279,14 +346,100 @@ fun HomeScreen(
     }
 
     if (showCriarSheet) {
+        var definirLembrete by remember { mutableStateOf(false) }
+        var dataHoraNovaLista by remember { mutableStateOf(sugerirDataHoraInicial()) }
+        val lembreteValido = !definirLembrete || dataHoraNovaLista.isAfter(LocalDateTime.now())
+
         InputBottomSheet(
             title = "Nova lista",
             label = "Nome da lista",
             placeholder = "Ex.: Mercado, Trabalho, Casa...",
             confirmText = "Criar lista",
             icon = Icons.Rounded.Checklist,
+            confirmEnabled = lembreteValido,
+            extraContent = {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    definirLembrete = !definirLembrete
+                                    if (definirLembrete && !dataHoraNovaLista.isAfter(LocalDateTime.now())) {
+                                        dataHoraNovaLista = sugerirDataHoraInicial()
+                                    }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (definirLembrete) {
+                                    Icons.Rounded.NotificationsActive
+                                } else {
+                                    Icons.Rounded.NotificationAdd
+                                },
+                                contentDescription = null,
+                                tint = if (definirLembrete) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Definir lembrete",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Notificação única na data e hora escolhidas",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = definirLembrete,
+                                onCheckedChange = { ativo ->
+                                    definirLembrete = ativo
+                                    if (ativo && !dataHoraNovaLista.isAfter(LocalDateTime.now())) {
+                                        dataHoraNovaLista = sugerirDataHoraInicial()
+                                    }
+                                }
+                            )
+                        }
+
+                        AnimatedVisibility(visible = definirLembrete) {
+                            Column {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                AgendamentoSelectorFields(
+                                    dataHoraSelecionada = dataHoraNovaLista,
+                                    isValido = lembreteValido,
+                                    onDataHoraChange = { dataHoraNovaLista = it }
+                                )
+                            }
+                        }
+                    }
+                }
+            },
             onConfirm = { nome ->
-                viewModel.criarLista(nome)
+                val agendamento = if (definirLembrete) dataHoraNovaLista else null
+                viewModel.criarLista(nome, agendamento)
+                if (agendamento != null) {
+                    notificarAgendamentoEVerificarPermissao(agendamento)
+                }
                 showCriarSheet = false
             },
             onDismiss = { showCriarSheet = false }
@@ -305,6 +458,30 @@ fun HomeScreen(
                 listaParaRenomear = null
             },
             onDismiss = { listaParaRenomear = null }
+        )
+    }
+
+    listaParaAgendar?.let { lista ->
+        AgendamentoBottomSheet(
+            nomeLista = lista.nome,
+            initialDataExecucao = lista.dataExecucao,
+            onConfirm = { dataHora ->
+                salvarAgendamentoComPermissao(lista.id, dataHora)
+                listaParaAgendar = null
+            },
+            onRemove = if (lista.dataExecucao != null) {
+                {
+                    viewModel.removerAgendamento(lista.id)
+                    listaParaAgendar = null
+                    coroutineScope.launch {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar("Agendamento removido.")
+                    }
+                }
+            } else {
+                null
+            },
+            onDismiss = { listaParaAgendar = null }
         )
     }
 
@@ -417,6 +594,7 @@ private fun SortFilterChip(
 private fun ListaCard(
     lista: Lista,
     onClick: () -> Unit,
+    onAgendar: () -> Unit,
     onExportar: () -> Unit,
     onRenomear: () -> Unit,
     onExcluir: () -> Unit,
@@ -515,6 +693,30 @@ private fun ListaCard(
                     )
                 }
 
+                val temLembreteAtivo = lista.dataExecucao != null &&
+                    !lista.notificacaoEnviada &&
+                    lista.dataExecucao.isAfter(LocalDateTime.now())
+
+                IconButton(onClick = onAgendar) {
+                    Icon(
+                        imageVector = if (temLembreteAtivo) {
+                            Icons.Rounded.NotificationsActive
+                        } else {
+                            Icons.Rounded.NotificationAdd
+                        },
+                        contentDescription = if (lista.dataExecucao != null) {
+                            "Alterar lembrete da lista ${lista.nome}"
+                        } else {
+                            "Definir lembrete para ${lista.nome}"
+                        },
+                        tint = if (temLembreteAtivo) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+
                 Box {
                     IconButton(onClick = { showMenu = true }) {
                         Icon(
@@ -529,6 +731,28 @@ private fun ListaCard(
                         shape = RoundedCornerShape(16.dp),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    if (lista.dataExecucao != null) "Alterar agendamento"
+                                    else "Agendar execução"
+                                )
+                            },
+                            onClick = {
+                                showMenu = false
+                                onAgendar()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (lista.dataExecucao != null) {
+                                        Icons.Rounded.NotificationsActive
+                                    } else {
+                                        Icons.Rounded.NotificationAdd
+                                    },
+                                    contentDescription = null
+                                )
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text("Exportar para WhatsApp") },
                             onClick = {
@@ -573,6 +797,60 @@ private fun ListaCard(
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
+                        )
+                    }
+                }
+            }
+
+            lista.dataExecucao?.let { dataExecucao ->
+                val textoAgendamento = remember(dataExecucao) { dataExecucao.formatarAgendamento() }
+                val lembreteAtivo = !lista.notificacaoEnviada && dataExecucao.isAfter(LocalDateTime.now())
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = if (lembreteAtivo) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    modifier = Modifier
+                        .padding(end = 10.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(onClick = onAgendar)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (lembreteAtivo) {
+                                Icons.Rounded.NotificationsActive
+                            } else {
+                                Icons.Rounded.NotificationsNone
+                            },
+                            contentDescription = null,
+                            tint = if (lembreteAtivo) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = if (lista.notificacaoEnviada) {
+                                "Lembrete enviado · $textoAgendamento"
+                            } else {
+                                textoAgendamento
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (lembreteAtivo) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

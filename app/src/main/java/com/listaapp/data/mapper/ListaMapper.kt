@@ -16,7 +16,14 @@ fun ListaEntity.toDomain(): Lista {
             Instant.ofEpochMilli(dataCriacao),
             ZoneId.systemDefault()
         ),
-        ordenacao = OrdenacaoItem.fromStorage(ordenacao)
+        ordenacao = OrdenacaoItem.fromStorage(ordenacao),
+        dataExecucao = dataExecucao?.let { millis ->
+            LocalDateTime.ofInstant(
+                Instant.ofEpochMilli(millis),
+                ZoneId.systemDefault()
+            )
+        },
+        notificacaoEnviada = notificacaoEnviada
     )
 }
 
@@ -29,16 +36,26 @@ fun ListaComContagem.toDomain(): Lista {
             ZoneId.systemDefault()
         ),
         ordenacao = OrdenacaoItem.fromStorage(ordenacao),
+        dataExecucao = dataExecucao?.let { millis ->
+            LocalDateTime.ofInstant(
+                Instant.ofEpochMilli(millis),
+                ZoneId.systemDefault()
+            )
+        },
+        notificacaoEnviada = notificacaoEnviada,
         totalItens = totalItens,
         itensConcluidos = itensConcluidos
     )
 }
 
 fun Lista.toEntity(): ListaEntity {
+    val zone = ZoneId.systemDefault()
     return ListaEntity(
         id = id,
         nome = nome,
-        dataCriacao = dataCriacao.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-        ordenacao = ordenacao.name
+        dataCriacao = dataCriacao.atZone(zone).toInstant().toEpochMilli(),
+        ordenacao = ordenacao.name,
+        dataExecucao = dataExecucao?.atZone(zone)?.toInstant()?.toEpochMilli(),
+        notificacaoEnviada = notificacaoEnviada
     )
 }
