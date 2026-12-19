@@ -384,6 +384,12 @@ private fun DonativosCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            Text(
+                text = "A contribuição é 100% voluntária e não desbloqueia nenhum recurso extra — o Anotaí é totalmente gratuito e idêntico para todos os usuários.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),

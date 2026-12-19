@@ -110,9 +110,9 @@ O arquivo `app/src/main/java/com/listaapp/ui/screens/SobreScreen.kt` exibe uma s
 
 - **Posição da Política de Pagamentos do Google Play:** Contribuições voluntárias *peer-to-peer* / gorjetas ao desenvolvedor que **não desbloqueiam nenhum recurso, benefício ou conteúdo digital** no app podem se enquadrar na exceção de pagamentos P2P.
 - **Risco prático na revisão:** Revisores automáticos e manuais do Google Play frequentemente sinalizam telas com PIX/doações externas por suspeita de contorno ao *Google Play Billing*, podendo atrasar ou rejeitar a primeira publicação.
-- **Opções recomendadas antes da submissão:**
-  1. **Opção mais segura (zero risco de rejeição na v1.0):** Remover o card `DonativosCard` de `SobreScreen.kt` na versão distribuída na Play Store e manter a informação de apoio apenas no repositório GitHub / página externa.
-  2. **Opção caso opte por manter na v1.0:** Deixar explícito no texto do card que *"a contribuição é 100% voluntária e não desbloqueia nenhum recurso extra — o Anotaí é totalmente gratuito e idêntico para todos os usuários"*. Caso o app seja sinalizado na revisão, use a justificativa abaixo no recurso (*Appeal*):
+- **Status atual na v1.0:**
+  - O card `DonativosCard` em `SobreScreen.kt` foi mantido na v1.0 com o aviso explícito: *"A contribuição é 100% voluntária e não desbloqueia nenhum recurso extra — o Anotaí é totalmente gratuito e idêntico para todos os usuários."*
+  - Caso o app seja sinalizado na revisão, use a justificativa abaixo no recurso (*Appeal*) — ou, se preferir eliminar o risco em uma revisão futura, remova o card na build da Play Store e mantenha o apoio apenas no GitHub/site externo:
 
 ```text
 O aplicativo Anotaí é 100% gratuito, offline e não possui recursos pagos, planos premium, assinaturas, anúncios nem bens digitais desbloqueáveis. Todas as funcionalidades são idênticas para todos os usuários. A chave PIX exibida apenas como texto informativo na tela "Sobre o sistema" refere-se exclusivamente a uma contribuição voluntária opcional (gorjeta/apoio peer-to-peer ao autor de um projeto acadêmico), sem processamento de pagamento dentro do aplicativo e sem entrega de qualquer conteúdo, privilégio ou recurso digital em troca.

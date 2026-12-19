@@ -17,7 +17,9 @@ Checklist técnico e operacional completo para publicar a primeira versão do **
 - **`POLITICA_DE_PRIVACIDADE.md`:** atualizada para documentar todas as permissões reais da v1.0 (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `<queries>` para WhatsApp e escrita na área de transferência), armazenamento de agendamentos, contribuições voluntárias e público-alvo.
 - **Página web pronta para GitHub Pages:** criadas [`docs/politica-de-privacidade.html`](../docs/politica-de-privacidade.html) e [`docs/index.html`](../docs/index.html) com suporte a Modo Claro/Escuro na paleta Verde Sálvia do aplicativo.
 - **Formulários do Play Console:** criado [`DECLARACOES_PLAY_CONSOLE.md`](DECLARACOES_PLAY_CONSOLE.md) com respostas prontas pergunta por pergunta.
-- **Script automatizado de empacotamento:** criado [`gerar-release.ps1`](gerar-release.ps1) para compilar e validar o `.aab` de produção.
+- **Script automatizado de empacotamento:** criado [`gerar-release.ps1`](gerar-release.ps1) (com workaround de locale `en_US` para o bug `pt_BR` do `keytool` no JDK 21) e executado com sucesso sobre o build assinado.
+- **Build de release assinado (`v1.0`):** `anotai-upload.jks` e `keystore.properties` configurados localmente (protegidos no `.gitignore`) e pacote validado gerado em `play-store/dist-v1.0/anotai-v1.0-vc1-release.aab`.
+- **Arquivos web enviados ao repositório:** pasta `docs/` (`index.html` e `politica-de-privacidade.html`) já enviada para `origin/main` (commit `34cb044`).
 
 ### Verificações técnicas do projeto Android
 
@@ -29,87 +31,44 @@ Checklist técnico e operacional completo para publicar a primeira versão do **
 | Ofuscação R8 e `proguard.map` | OK | `isMinifyEnabled = true`, `isShrinkResources = true`; `proguard.map` já embutido automaticamente em `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` |
 | Alinhamento de páginas de memória de 16 KB | OK | Verificado nos binários ELF (`arm64-v8a` e `x86_64`) de `libandroidx.graphics.path.so`: todos os segmentos `PT_LOAD` possuem `p_align = 0x4000` (16 KB) |
 | Permissões restritas (`USE_EXACT_ALARM`, `AD_ID`, `INTERNET`) | OK | Nenhuma presente no manifesto mesclado de release |
-| **Assinatura de release (`keystore.properties` / `.jks`)** | **PENDENTE (BLOQUEADOR)** | `keystore.properties` ainda não existe; o `app-release.aab` atual em `app/build/outputs/bundle/release/` está assinado com **`CN=Android Debug`** e **será rejeitado** pelo Google Play Console |
-| **URL pública da Política de Privacidade** | **PENDENTE (BLOQUEADOR)** | Necessário dar `git push` da pasta `docs/` e ativar **GitHub Pages (`/docs`)** |
-| **Tela "Sobre o sistema" — PIX (`SobreScreen.kt`)** | **ATENÇÃO (RISCO DE REVISÃO)** | Avaliar se mantém o card de PIX (com risco de revisão/recurso pela Política de Pagamentos) ou se remove da versão da Play Store |
-| **Símbolos nativos (`libandroidx.graphics.path.so`)** | OPCIONAL (AVISO) | O Play Console pode mostrar aviso amarelo não bloqueante por não haver símbolos de depuração nativos da biblioteca `androidx.graphics.path`. Se quiser zerar esse aviso, configure `ndk { debugSymbolLevel = "FULL" }` em `buildTypes.release` (requer NDK instalado) |
-| **Captura de tela de agendamento (opcional)** | OPCIONAL | As 4 capturas atuais (`03`–`06`) estão ótimas, mas não exibem o novo recurso de lembrete agendado; vale adicionar uma 5ª tela real na v1.0 ou v1.1 |
+| **Assinatura de release (`keystore.properties` / `.jks`)** | **RECOMPILAR AAB** | `keystore.properties` e `anotai-upload.jks` já configurados (`CN=Emerson Bilieri`, válido até `13/12/2051`). Após o ajuste de texto em `SobreScreen.kt`, **reexecute `gerar-release.ps1`** para gerar o `.aab` atualizado com essa mudança |
+| **URL pública da Política de Privacidade** | **VERIFICAR NO GITHUB** | `docs/` já foi enviado para `origin/main` (commit `34cb044`). Falta apenas confirmar no GitHub que **Settings → Pages → Branch `main` → Folder `/docs`** está ativo e que a URL responde HTTP `200` |
+| **Tela "Sobre o sistema" — PIX (`SobreScreen.kt`)** | **AJUSTADO (REVISÃO)** | O card de PIX em `SobreScreen.kt` foi atualizado deixando explícito que a contribuição é 100% voluntária e não desbloqueia nenhum recurso extra (app totalmente gratuito e idêntico para todos). Caso o revisor questione, use a justificativa pronta em `DECLARACOES_PLAY_CONSOLE.md` |
+| **Símbolos nativos (`libandroidx.graphics.path.so`)** | **OPCIONAL (NÃO BLOQUEANTE)** | O app não possui código C/C++ próprio (apenas `libandroidx.graphics.path.so` do AndroidX Compose) e o NDK não está instalado neste ambiente. O aviso amarelo do Play Console **não bloqueia** a publicação e pode ser ignorado com segurança na v1.0 |
+| **Captura de tela de agendamento** | **OPCIONAL (NÃO BLOQUEANTE)** | As 4 capturas atuais (`03`–`06`) já superam o mínimo exigido pelo Google Play (2 telas) e estão validadas em PNG 24-bit. Uma 5ª tela destacando o lembrete agendado pode ser adicionada depois diretamente na ficha da loja (sem precisar gerar novo `.aab`) |
 
 ---
 
-## 2. Passo a passo para gerar o `.aab` assinado de produção (BLOQUEADOR #1)
+## 2. Geração do `.aab` assinado de produção
 
-> **IMPORTANTE:** Guarde o arquivo `anotai-upload.jks` e as senhas em um cofre de senhas / backup seguro fora do repositório Git. Nunca faça commit de `keystore.properties` nem de arquivos `.jks` (já protegidos no `.gitignore`).
+- [x] Chave de upload criada (`anotai-upload.jks`, alias `anotai`, `CN=Emerson Bilieri`, RSA 2048-bit, válida até `13/12/2051`)
+- [x] `keystore.properties` configurado na raiz do projeto (ignorado pelo `.gitignore`)
+- [ ] Recompilar e revalidar `play-store/dist-v1.0/anotai-v1.0-vc1-release.aab` após a alteração em `SobreScreen.kt`
 
-### Passo 2.1 — Gerar a chave de upload (execute uma única vez na raiz do projeto)
+> **IMPORTANTE:** Mantenha backup seguro do arquivo `anotai-upload.jks` e da senha em um cofre de senhas fora do repositório Git. Nunca faça commit de `keystore.properties` nem de arquivos `.jks`.
 
-No PowerShell, na pasta `c:\Users\ebili\workspace\app-lista-android`:
+### Comando para gerar/atualizar o `.aab`
 
-```powershell
-keytool -genkeypair -v `
-  -keystore anotai-upload.jks `
-  -alias anotai `
-  -keyalg RSA `
-  -keysize 2048 `
-  -validity 10000
-```
-
-Preencha nome (`Emerson Bilieri`), organização, cidade, estado (`BR`), senha da keystore e senha da chave.
-
-### Passo 2.2 — Criar `keystore.properties` na raiz do projeto
-
-Copie `keystore.properties.example` para `keystore.properties` e preencha suas senhas reais:
-
-```powershell
-Copy-Item .\keystore.properties.example .\keystore.properties
-notepad .\keystore.properties
-```
-
-Conteúdo esperado:
-```properties
-storeFile=anotai-upload.jks
-storePassword=SUA_SENHA_DA_KEYSTORE
-keyAlias=anotai
-keyPassword=SUA_SENHA_DA_CHAVE
-```
-
-### Passo 2.3 — Compilar, validar e empacotar o pacote final da v1.0
-
-Execute o script de validação e empacotamento:
+Execute na raiz do projeto:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\play-store\gerar-release.ps1
 ```
 
-O script vai:
-1. Confirmar que `keystore.properties` e o `.jks` existem.
-2. Rodar `.\gradlew.bat clean :app:bundleRelease`.
-3. Verificar com `keytool` que o `.aab` **NÃO** usa certificado `Android Debug`.
-4. Confirmar `proguard.map` embutido e alinhamento de `16 KB` das bibliotecas nativas.
-5. Validar dimensões e formato (24-bit/32-bit) de todas as imagens em `play-store/imagens/`.
-6. Gerar a pasta pronta para upload em `play-store/dist-v1.0/` contendo:
-   - `anotai-v1.0-vc1-release.aab` *(arquivo principal para upload no Play Console)*
-   - `mapping-v1.0-vc1.txt` *(backup do mapa de ofuscação R8)*
-   - `SHA256SUMS.txt` *(hash SHA-256 dos artefatos)*
+O script valida `keystore.properties`, as imagens da loja, compila `.\gradlew.bat clean :app:bundleRelease`, verifica assinatura (bloqueando `Android Debug`), `proguard.map` e alinhamento de `16 KB`, e atualiza `play-store/dist-v<versao>/` com o `.aab`, `mapping.txt` e `SHA256SUMS.txt`.
 
 ---
 
-## 3. Publicar a Política de Privacidade no GitHub Pages (BLOQUEADOR #2)
+## 3. Ativar a Política de Privacidade no GitHub Pages
 
-1. Faça commit e push das alterações (incluindo `docs/index.html` e `docs/politica-de-privacidade.html`):
-   ```powershell
-   git add docs/ play-store/ .gitignore
-   git commit -m "chore(play-store): review assets, privacy policy and v1.0 release docs"
-   git push origin main
-   ```
-2. Acesse `https://github.com/ebilieri/app-lista-android/settings/pages`.
-3. Em **Build and deployment**:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** `main`
-   - **Folder:** `/docs`
-4. Clique em **Save** e teste no navegador:
-   - `https://ebilieri.github.io/app-lista-android/`
-   - `https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html`
+- [x] Commit e `git push` da pasta `docs/` (`docs/index.html` e `docs/politica-de-privacidade.html`) realizados em `origin/main` (commit `34cb044`)
+- [ ] Ativar o GitHub Pages em `https://github.com/ebilieri/app-lista-android/settings/pages`:
+  - **Source:** `Deploy from a branch`
+  - **Branch:** `main`
+  - **Folder:** `/docs`
+- [ ] Clicar em **Save**, aguardar 1–2 minutos e confirmar no navegador (HTTP `200`):
+  - `https://ebilieri.github.io/app-lista-android/`
+  - `https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html`
 
 ---
 
@@ -175,4 +134,5 @@ Copie os textos de [`DESCRICAO_PLAY_STORE.md`](DESCRICAO_PLAY_STORE.md) e suba o
 | Ícone da loja | `play-store/imagens/01_icone_512x512.png` | 512×512 px · PNG 32-bit RGBA |
 | Gráfico de recursos | `play-store/imagens/02_grafico_recursos_1024x500.png` | 1024×500 px · PNG 24-bit RGB (sem alfa) |
 | Screenshots (4 telas) | `play-store/imagens/03_*.png` a `06_*.png` | 1080×1920 px · PNG 24-bit RGB (sem alfa) |
-| Script de build e validação | `play-store/gerar-release.ps1` | Gera e valida `play-store/dist-v1.0/anotai-v1.0-vc1-release.aab` |
+| App Bundle assinado (`.aab`) | `play-store/dist-v1.0/anotai-v1.0-vc1-release.aab` | Binário de release validado (`4,24 MB`, fora do Git) para upload no Play Console |
+| Script de build e validação | `play-store/gerar-release.ps1` | Recompila e valida `play-store/dist-v<versao>/` em futuras atualizações |
