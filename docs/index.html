@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Anotaí — Aplicativo Android leve, rápido e 100% offline para listas de tarefas, compras e lembretes.">
+  <title>Anotaí — Listas de Tarefas</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --primary: #3A6B54;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7E8D6;
+      --on-primary-container: #0D3020;
+      --bg: #F4F7F4;
+      --surface: #FFFFFF;
+      --text: #181D1A;
+      --text-muted: #434E47;
+      --border: #C5CFC8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #9CD4B6;
+        --on-primary: #0B3522;
+        --primary-container: #23523D;
+        --on-primary-container: #C7E8D6;
+        --bg: #111513;
+        --surface: #19201C;
+        --text: #E2E8E4;
+        --text-muted: #BFCAC3;
+        --border: #3C4640;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      font-size: 1.0625rem;
+      color: var(--text-muted);
+      margin: 0 0 1.5rem;
+    }
+
+    ul.features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.75rem;
+    }
+
+    ul.features li {
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.9375rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.625rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-secondary {
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <span class="badge">Android · 100% Offline · Material Design 3</span>
+      <h1>Anotaí — Listas de Tarefas</h1>
+      <p class="lead">
+        Organize suas tarefas, compras e compromissos do dia a dia com calma e praticidade — sem anúncios, sem cadastro e com total privacidade no seu aparelho.
+      </p>
+
+      <ul class="features">
+        <li><strong>Múltiplas listas</strong> com progresso visual e contagem de pendências.</li>
+        <li><strong>Lembrete agendado</strong> com uma única notificação discreta no horário escolhido.</li>
+        <li><strong>Ordenação salva</strong> por lista (Manual com arrastar e soltar, A–Z e Recentes).</li>
+        <li><strong>Sem duplicados</strong> e compartilhamento rápido com outros aplicativos.</li>
+      </ul>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="./politica-de-privacidade.html">Política de Privacidade</a>
+        <a class="btn btn-secondary" href="mailto:ebilieri@gmail.com">Contato: ebilieri@gmail.com</a>
+      </div>
+    </main>
+
+    <footer>
+      <p>Projeto acadêmico criado com auxílio de IA e orquestrado por Emerson Bilieri · Pacote <code>br.com.ebilieri.anotai</code></p>
+    </footer>
+  </div>
+</body>
+</html>

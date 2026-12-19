@@ -1,6 +1,6 @@
-# Textos para Publicação — Google Play Store
+# Textos para Publicação — Google Play Store (v1.0)
 
-Copie e cole os campos abaixo diretamente na ficha da loja do **Google Play Console**.
+Copie e cole os campos abaixo diretamente na ficha da loja do **Google Play Console** (`pt-BR`).
 
 ---
 
@@ -16,9 +16,9 @@ Anotaí — Listas de Tarefas
 ## Descrição curta (máx. 80 caracteres)
 
 ```text
-Organize tarefas e compras offline, ordene do seu jeito e envie no WhatsApp.
+Organize tarefas e compras offline, agende lembretes e compartilhe suas listas.
 ```
-*(76 caracteres)*
+*(79 caracteres — evita uso de marca de terceiros na descrição curta e destaca o agendamento de lembretes)*
 
 ---
 
@@ -52,8 +52,8 @@ Excluiu algo sem querer? Deslize para apagar com agilidade e use o botão Desfaz
 • Seção de concluídas recolhível
 Marque tarefas concluídas com um toque e recolha ou expanda a seção de concluídas sempre que quiser manter o foco no que ainda falta fazer.
 
-• Exportação rápida para WhatsApp
-Compartilhe sua lista formatada com itens pendentes e concluídos diretamente no WhatsApp, WhatsApp Business ou em qualquer outro app instalado.
+• Exportação rápida para apps de mensagem
+Compartilhe sua lista formatada com itens pendentes e concluídos diretamente no WhatsApp, WhatsApp Business ou em qualquer outro aplicativo instalado no seu aparelho.
 
 • Visual calmo com Modo Claro e Modo Escuro
 Interface moderna em Material Design 3 com paleta Verde Sálvia, pensada para ser confortável aos olhos de dia ou à noite.
@@ -63,7 +63,10 @@ O Anotaí funciona totalmente offline e não coleta, rastreia nem envia dados pe
 
 SOBRE O PROJETO
 Projeto acadêmico criado com auxílio de IA e orquestrado pelo desenvolvedor Emerson Bilieri.
+
+Aviso de marcas: WhatsApp e WhatsApp Business são marcas registradas de seus respectivos proprietários. O Anotaí é um aplicativo independente e não possui afiliação ou endosso da Meta.
 ```
+*(2.390 caracteres)*
 
 ---
 
@@ -78,9 +81,10 @@ Primeira versão do Anotaí!
 • Bloqueio automático de tarefas duplicadas na mesma lista
 • Barra de progresso e seção recolhível de concluídas
 • Exclusão por deslize com opção de desfazer
-• Exportação formatada para WhatsApp
+• Exportação formatada para apps de mensagem
 • Suporte a Modo Claro e Modo Escuro
 ```
+*(481 caracteres)*
 
 ---
 
@@ -88,12 +92,23 @@ Primeira versão do Anotaí!
 
 | Campo no Play Console | Valor recomendado |
 | :--- | :--- |
+| **Application ID** | `br.com.ebilieri.anotai` |
+| **Versão inicial** | `versionCode = 1` · `versionName = "1.0"` |
+| **Tipo de app** | App (não é jogo) · Gratuito |
 | **Categoria** | Produtividade |
 | **Tags (até 5)** | Lista de tarefas, Produtividade, Organização, Compras, Notas |
 | **E-mail de contato** | `ebilieri@gmail.com` |
+| **Site (opcional)** | `https://ebilieri.github.io/app-lista-android/` *(após ativar GitHub Pages em `/docs`)* |
+| **Política de Privacidade (URL pública)** | `https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html` *(ativar GitHub Pages em `/docs`)* |
 | **Contém anúncios?** | Não |
-| **Acesso ao app** | Todas as funcionalidades estão disponíveis sem acesso especial (sem login) |
-| **Segurança dos dados (Data Safety)** | Não coleta nem compartilha dados de usuários (armazenamento 100% local) |
-| **Público-alvo** | Livre / Todas as idades (sem conteúdo restrito) |
-| **Política de Privacidade** | Publique o arquivo `play-store/POLITICA_DE_PRIVACIDADE.md` (GitHub / GitHub Pages) e informe a URL pública |
-| **Application ID** | `br.com.ebilieri.anotai` |
+| **ID de publicidade (`AD_ID`)** | Não |
+| **Acesso ao app** | Todas as funcionalidades estão disponíveis sem acesso especial (sem login/conta) |
+| **Classificação indicativa (IARC)** | Livre (`L` / *Everyone*) — obtida automaticamente ao responder o questionário IARC |
+| **Público-alvo (*Target Audience*)** | **13 anos ou mais** (`13–15`, `16–17`, `18+` ou apenas `18+`). **Não marque faixas abaixo de 13 anos** para evitar enquadramento indevido na Política para Famílias (*Families Policy*) |
+| **Atrai crianças de forma não intencional?** | Não |
+| **Segurança dos dados (*Data Safety*)** | Não coleta nem compartilha dados de usuários (armazenamento 100% local) |
+| **Apps de notícias / Saúde / Governo / Finanças** | Não (para todas as declarações) |
+| **Alarmes exatos (`SCHEDULE_EXACT_ALARM`)** | Não exige formulário de permissão restrita (o app **não** declara `USE_EXACT_ALARM`) |
+| **Teste fechado (conta pessoal criada após 13/11/2023)** | Obrigatório manter **12 testadores** aceitos por **14 dias consecutivos** antes de solicitar acesso à Produção |
+
+> **Atenção:** Veja o preenchimento detalhado pergunta por pergunta em [`DECLARACOES_PLAY_CONSOLE.md`](DECLARACOES_PLAY_CONSOLE.md) e o passo a passo completo em [`CHECKLIST_PUBLICACAO_V1.md`](CHECKLIST_PUBLICACAO_V1.md).

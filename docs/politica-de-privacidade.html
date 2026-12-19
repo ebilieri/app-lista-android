@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Política de Privacidade oficial do aplicativo Android Anotaí — Listas de Tarefas (br.com.ebilieri.anotai).">
+  <title>Política de Privacidade — Anotaí</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --primary: #3A6B54;
+      --primary-container: #C7E8D6;
+      --on-primary-container: #0D3020;
+      --bg: #F4F7F4;
+      --surface: #FFFFFF;
+      --surface-alt: #ECF1ED;
+      --text: #181D1A;
+      --text-muted: #434E47;
+      --border: #C5CFC8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #9CD4B6;
+        --primary-container: #23523D;
+        --on-primary-container: #C7E8D6;
+        --bg: #111513;
+        --surface: #19201C;
+        --surface-alt: #202823;
+        --text: #E2E8E4;
+        --text-muted: #BFCAC3;
+        --border: #3C4640;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    header.hero {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem 1.25rem;
+      margin: 1rem 0 0;
+      padding: 1rem 0 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+    }
+
+    .meta strong {
+      color: var(--text);
+    }
+
+    main {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+    }
+
+    section + section {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1875rem;
+      color: var(--primary);
+    }
+
+    p {
+      margin: 0 0 0.875rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    li + li {
+      margin-top: 0.5rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875em;
+      background-color: var(--surface-alt);
+      padding: 0.125rem 0.375rem;
+      border-radius: 6px;
+    }
+
+    a {
+      color: var(--primary);
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Anotaí · 100% Offline</span>
+      <h1>Política de Privacidade</h1>
+      <p>Saiba como o aplicativo <strong>Anotaí</strong> trata seus dados, permissões e armazenamento local.</p>
+      <div class="meta">
+        <div><strong>Última atualização:</strong> Dezembro de 2026</div>
+        <div><strong>Aplicativo:</strong> Anotaí (<code>br.com.ebilieri.anotai</code>)</div>
+        <div><strong>Desenvolvedor:</strong> Emerson Bilieri</div>
+        <div><strong>Contato:</strong> <a href="mailto:ebilieri@gmail.com">ebilieri@gmail.com</a></div>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="s1">
+        <h2 id="s1">1. Coleta e uso de dados</h2>
+        <p>O <strong>Anotaí</strong> foi desenvolvido para funcionar <strong>100% offline</strong> e respeitar integralmente a sua privacidade.</p>
+        <ul>
+          <li><strong>Não coletamos dados pessoais</strong> (como nome, e-mail, telefone, localização, contatos, fotos ou identificadores de dispositivo/publicidade).</li>
+          <li><strong>Não enviamos dados para servidores externos</strong>, não exigimos criação de conta e não utilizamos serviços de análise (<em>analytics</em>), telemetria ou rastreamento.</li>
+          <li><strong>Não exibimos anúncios</strong> nem integramos SDKs de publicidade ou de terceiros que coletem dados do usuário.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s2">
+        <h2 id="s2">2. Armazenamento local</h2>
+        <p>Todas as informações criadas por você — nomes de listas, descrições de tarefas, status de conclusão, preferências de ordenação e datas/horários de lembretes agendados — são armazenadas <strong>exclusivamente no banco de dados local do seu dispositivo</strong> (SQLite/Room).</p>
+        <p>O desenvolvedor não possui acesso, cópia ou visibilidade sobre qualquer conteúdo salvo no aplicativo.</p>
+      </section>
+
+      <section aria-labelledby="s3">
+        <h2 id="s3">3. Permissões do sistema utilizadas</h2>
+        <p>O <strong>Anotaí</strong> solicita apenas as permissões estritamente necessárias para o funcionamento de seus recursos locais:</p>
+        <ul>
+          <li><strong>Notificações (<code>POST_NOTIFICATIONS</code>, Android 13+):</strong> solicitada somente quando você opta por agendar um lembrete para uma lista, utilizada exclusivamente para exibir uma única notificação local no horário escolhido.</li>
+          <li><strong>Agendamento de alarmes (<code>SCHEDULE_EXACT_ALARM</code>):</strong> utilizada para disparar lembretes locais com precisão na data e hora configuradas por você. Caso não esteja habilitada no sistema, o aplicativo utiliza o agendamento padrão do Android sem coletar dados.</li>
+          <li><strong>Execução após reinicialização (<code>RECEIVE_BOOT_COMPLETED</code>):</strong> utilizada apenas para reagendar localmente os lembretes futuros salvos no seu aparelho caso o dispositivo seja reiniciado ou tenha o horário/fuso alterado.</li>
+          <li><strong>Consulta limitada de aplicativos instalados (<code>&lt;queries&gt;</code>):</strong> limitada estritamente à verificação da presença do WhatsApp (<code>com.whatsapp</code>) e WhatsApp Business (<code>com.whatsapp.w4b</code>) para direcionar a exportação quando você aciona o botão de compartilhar. Nenhuma lista de aplicativos instalados é coletada, armazenada ou transmitida.</li>
+          <li><strong>Área de transferência (<em>Clipboard</em>):</strong> utilizada exclusivamente em modo de <strong>escrita</strong> quando você toca explicitamente no botão de copiar a chave PIX na tela <em>Sobre o sistema</em>. O aplicativo nunca lê o conteúdo da sua área de transferência.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s4">
+        <h2 id="s4">4. Compartilhamento voluntário</h2>
+        <p>O aplicativo oferece uma opção manual para exportar o texto formatado de uma lista para o WhatsApp, WhatsApp Business ou outros aplicativos de compartilhamento instalados no seu dispositivo.</p>
+        <p>O conteúdo só é compartilhado quando você toca explicitamente na opção de exportar e confirma o envio no aplicativo escolhido. A partir desse momento, o tratamento da mensagem enviada segue a política de privacidade do aplicativo destinatário.</p>
+      </section>
+
+      <section aria-labelledby="s5">
+        <h2 id="s5">5. Contribuições voluntárias</h2>
+        <p>A tela <em>Sobre o sistema</em> apresenta informações do projeto acadêmico e a chave PIX do desenvolvedor para eventuais contribuições voluntárias realizadas fora do aplicativo. O <strong>Anotaí</strong> não processa pagamentos dentro do aplicativo, não solicita dados bancários nem coleta qualquer dado financeiro do usuário. Todas as funcionalidades do aplicativo são gratuitas e idênticas para todos os usuários.</p>
+      </section>
+
+      <section aria-labelledby="s6">
+        <h2 id="s6">6. Backup do sistema Android</h2>
+        <p>Caso o recurso de backup automático do sistema Android (<code>allowBackup</code>) esteja habilitado nas configurações do seu aparelho, o próprio sistema operacional poderá realizar backup dos dados locais do aplicativo na sua conta Google, conforme as configurações de privacidade e backup escolhidas por você no Android.</p>
+      </section>
+
+      <section aria-labelledby="s7">
+        <h2 id="s7">7. Exclusão de dados</h2>
+        <p>Você tem controle total sobre seus dados a qualquer momento:</p>
+        <ul>
+          <li>Pode excluir tarefas individuais, remover agendamentos ou apagar listas completas diretamente no aplicativo.</li>
+          <li>Pode apagar todos os dados definitivamente limpando o armazenamento do aplicativo nas configurações do Android ou desinstalando o <strong>Anotaí</strong>.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s8">
+        <h2 id="s8">8. Público-alvo e crianças</h2>
+        <p>O <strong>Anotaí</strong> é um aplicativo de produtividade voltado ao público geral com idade a partir de 13 anos e não é direcionado a crianças. O aplicativo não coleta nenhum tipo de dado pessoal de usuários de nenhuma faixa etária.</p>
+      </section>
+
+      <section aria-labelledby="s9">
+        <h2 id="s9">9. Alterações nesta política</h2>
+        <p>Esta Política de Privacidade pode ser atualizada caso novas funcionalidades que alterem o tratamento de dados sejam adicionadas em versões futuras. Qualquer alteração será publicada nesta página com a data atualizada.</p>
+      </section>
+
+      <section aria-labelledby="s10">
+        <h2 id="s10">10. Contato</h2>
+        <p>Em caso de dúvidas, solicitações ou sugestões sobre esta Política de Privacidade ou sobre o aplicativo <strong>Anotaí</strong>, entre em contato pelo e-mail:</p>
+        <p><strong>E-mail:</strong> <a href="mailto:ebilieri@gmail.com">ebilieri@gmail.com</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="./">Voltar para a página do Anotaí</a> · Desenvolvido por Emerson Bilieri</p>
+    </footer>
+  </div>
+</body>
+</html>
