@@ -100,6 +100,7 @@ Primeira versão do Anotaí!
 | **E-mail de contato** | `ebilieri@gmail.com` |
 | **Site (opcional)** | `https://ebilieri.github.io/app-lista-android/` *(após ativar GitHub Pages em `/docs`)* |
 | **Política de Privacidade (URL pública)** | `https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html` *(ativar GitHub Pages em `/docs`)* |
+| **Termos de Serviço (URL pública)** | `https://ebilieri.github.io/app-lista-android/termos-de-uso.html` *(ativar GitHub Pages em `/docs`)* |
 | **Contém anúncios?** | Não |
 | **ID de publicidade (`AD_ID`)** | Não |
 | **Acesso ao app** | Todas as funcionalidades estão disponíveis sem acesso especial (sem login/conta) |

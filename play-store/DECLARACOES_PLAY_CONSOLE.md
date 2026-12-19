@@ -4,17 +4,24 @@ Use este guia na seção **Política → Conteúdo do app** do Google Play Conso
 
 ---
 
-## 1. Política de Privacidade
+## 1. Política de Privacidade e Termos de Serviço
 
 - **URL da Política de Privacidade:**
   ```text
   https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html
   ```
-- **Como ativar a URL (GitHub Pages):**
-  1. Faça `git push` da branch `main` contendo a pasta `docs/` (`docs/index.html` e `docs/politica-de-privacidade.html`).
+- **URL dos Termos de Serviço:**
+  ```text
+  https://ebilieri.github.io/app-lista-android/termos-de-uso.html
+  ```
+- **Status de comerciante no nível do app (DSA / DMCCA):**
+  - Se o **Anotaí** for ofertado estritamente como projeto acadêmico/pessoal sem fins comerciais (gratuito, sem anúncios, sem vendas): **`Não, meu status de comerciante não se aplica a este app`** (sua conta de desenvolvedor continua como comerciante para outros apps).
+  - Se o **Anotaí** fizer parte da sua atividade profissional de desenvolvedor ou houver plano de monetização: **`Sim, meu status de comerciante se aplica a este app`** (e informe a URL dos Termos de Serviço acima).
+- **Como ativar as URLs (GitHub Pages):**
+  1. Faça `git push` da branch `main` contendo a pasta `docs/` (`docs/index.html`, `docs/politica-de-privacidade.html` e `docs/termos-de-uso.html`).
   2. No GitHub (`github.com/ebilieri/app-lista-android`), abra **Settings → Pages**.
   3. Em **Build and deployment**, selecione **Source: Deploy from a branch**, **Branch: `main`** e **Folder: `/docs`**.
-  4. Salve e aguarde ~1–2 minutos até a URL abrir com status HTTP `200`.
+  4. Salve e aguarde ~1–2 minutos até as URLs abrirem com status HTTP `200`.
 
 ---
 

@@ -15,7 +15,7 @@ Checklist técnico e operacional completo para publicar a primeira versão do **
   - Adicionado aviso de não afiliação às marcas WhatsApp / WhatsApp Business na descrição completa (`2.390/4.000` caracteres).
   - Completada a tabela de campos obrigatórios do Play Console (`AD_ID`, declarações setoriais, teste fechado).
 - **`POLITICA_DE_PRIVACIDADE.md`:** atualizada para documentar todas as permissões reais da v1.0 (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `<queries>` para WhatsApp e escrita na área de transferência), armazenamento de agendamentos, contribuições voluntárias e público-alvo.
-- **Página web pronta para GitHub Pages:** criadas [`docs/politica-de-privacidade.html`](../docs/politica-de-privacidade.html) e [`docs/index.html`](../docs/index.html) com suporte a Modo Claro/Escuro na paleta Verde Sálvia do aplicativo.
+- **Páginas web prontas para GitHub Pages:** criadas [`docs/politica-de-privacidade.html`](../docs/politica-de-privacidade.html), [`docs/termos-de-uso.html`](../docs/termos-de-uso.html) e [`docs/index.html`](../docs/index.html) com suporte a Modo Claro/Escuro na paleta Verde Sálvia do aplicativo.
 - **Formulários do Play Console:** criado [`DECLARACOES_PLAY_CONSOLE.md`](DECLARACOES_PLAY_CONSOLE.md) com respostas prontas pergunta por pergunta.
 - **Script automatizado de empacotamento:** criado [`gerar-release.ps1`](gerar-release.ps1) (com workaround de locale `en_US` para o bug `pt_BR` do `keytool` no JDK 21) e executado com sucesso sobre o build assinado.
 - **Build de release assinado (`v1.0`):** `anotai-upload.jks` e `keystore.properties` configurados localmente (protegidos no `.gitignore`) e pacote validado gerado em `play-store/dist-v1.0/anotai-v1.0-vc1-release.aab`.
@@ -59,9 +59,9 @@ O script valida `keystore.properties`, as imagens da loja, compila `.\gradlew.ba
 
 ---
 
-## 3. Ativar a Política de Privacidade no GitHub Pages
+## 3. Ativar Política de Privacidade e Termos de Uso no GitHub Pages
 
-- [x] Commit e `git push` da pasta `docs/` (`docs/index.html` e `docs/politica-de-privacidade.html`) realizados em `origin/main` (commit `34cb044`)
+- [ ] Fazer `git push` das atualizações em `docs/` (`docs/index.html`, `docs/politica-de-privacidade.html` e `docs/termos-de-uso.html`) para `origin/main`
 - [ ] Ativar o GitHub Pages em `https://github.com/ebilieri/app-lista-android/settings/pages`:
   - **Source:** `Deploy from a branch`
   - **Branch:** `main`
@@ -69,6 +69,7 @@ O script valida `keystore.properties`, as imagens da loja, compila `.\gradlew.ba
 - [ ] Clicar em **Save**, aguardar 1–2 minutos e confirmar no navegador (HTTP `200`):
   - `https://ebilieri.github.io/app-lista-android/`
   - `https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html`
+  - `https://ebilieri.github.io/app-lista-android/termos-de-uso.html`
 
 ---
 
@@ -78,7 +79,8 @@ O script valida `keystore.properties`, as imagens da loja, compila `.\gradlew.ba
 1. Acesse o **Google Play Console** → **Todos os apps** → **Criar app**.
 2. Preencha:
    - **Nome do app:** `Anotaí — Listas de Tarefas`
-   - **Idioma padrão:** `Português (Brasil)`
+   - **Nome do pacote:** `br.com.ebilieri.anotai` *(deve ser idêntico ao `applicationId` em `app/build.gradle.kts`, não usar `com.listaapp`; clique em **Ver disponibilidade**)*
+   - **Idioma padrão:** `Português (Brasil) – pt-BR`
    - **App ou jogo:** `App`
    - **Gratuito ou pago:** `Gratuito`
    - Aceite as declarações de Políticas do Programa para Desenvolvedores e Leis de Exportação dos EUA.
@@ -86,6 +88,7 @@ O script valida `keystore.properties`, as imagens da loja, compila `.\gradlew.ba
 ### Etapa B — Configurar o app (*Política → Conteúdo do app*)
 Preencha todas as tarefas obrigatórias seguindo [`DECLARACOES_PLAY_CONSOLE.md`](DECLARACOES_PLAY_CONSOLE.md):
 - [ ] Política de Privacidade (`https://ebilieri.github.io/app-lista-android/politica-de-privacidade.html`)
+- [ ] Status de comerciante no nível do app e Termos de Serviço (`https://ebilieri.github.io/app-lista-android/termos-de-uso.html`)
 - [ ] Acesso ao app (*todas as funcionalidades disponíveis sem acesso especial*)
 - [ ] Anúncios (*Não*)
 - [ ] ID de publicidade (*Não*)
@@ -130,6 +133,8 @@ Copie os textos de [`DESCRICAO_PLAY_STORE.md`](DESCRICAO_PLAY_STORE.md) e suba o
 | Declarações do Play Console | `play-store/DECLARACOES_PLAY_CONSOLE.md` | Respostas para Data Safety, IARC, Público-alvo e Políticas |
 | Política de Privacidade (Markdown) | `play-store/POLITICA_DE_PRIVACIDADE.md` | Versão fonte em texto/Markdown |
 | Política de Privacidade (Web) | `docs/politica-de-privacidade.html` | Página pública HTTPS via GitHub Pages |
+| Termos de Uso (Markdown) | `play-store/TERMOS_DE_USO.md` | Versão fonte em texto/Markdown |
+| Termos de Uso (Web) | `docs/termos-de-uso.html` | Página pública HTTPS via GitHub Pages |
 | Página institucional (Web) | `docs/index.html` | Raiz do GitHub Pages / site opcional do app |
 | Ícone da loja | `play-store/imagens/01_icone_512x512.png` | 512×512 px · PNG 32-bit RGBA |
 | Gráfico de recursos | `play-store/imagens/02_grafico_recursos_1024x500.png` | 1024×500 px · PNG 24-bit RGB (sem alfa) |
